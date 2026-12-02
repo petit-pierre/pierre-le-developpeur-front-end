@@ -5,6 +5,9 @@ import ReactMarkdown from "react-markdown";
 import Typewrite from "../Typewrite";
 import { userSlice } from "../../Slices/userSlice";
 
+import Chatbot from "./chatbot.svg";
+import Avatar from "./avatar.png";
+
 // Gestion du scroll tactile hors composant (référence stable pour add/removeEventListener)
 let touchStartY = 0;
 
@@ -151,6 +154,37 @@ function Contact({ props }) {
     };
   }, [discus, dispatch]);
 
+  function formatLinksToMarkdown(text) {
+    if (!text) return text;
+
+    const pattern =
+      /(\[[^\]]+\]\([^)]+\)|<[^>\s]+>|`[^`]+`|mailto:[^\s)]+)|((?:https?:\/\/|www\.)(?:[^\s<>()]+|\([^\s<>()]*\))+)|([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g;
+
+    return text.replace(pattern, (match, existingMd, rawUrl, rawEmail) => {
+      // 1. Déjà au format Markdown ou code : on laisse intact
+      if (existingMd) return existingMd;
+
+      // 2. URL brute (http://, https:// ou www.)
+      if (rawUrl) {
+        const cleanUrl = rawUrl.replace(/[.,;:!?]+$/, "");
+        const trailing = rawUrl.slice(cleanUrl.length);
+        const href = cleanUrl.startsWith("www.")
+          ? `https://${cleanUrl}`
+          : cleanUrl;
+        return `[${cleanUrl}](${href})${trailing}`;
+      }
+
+      // 3. Adresse e-mail brute
+      if (rawEmail) {
+        const cleanEmail = rawEmail.replace(/[.,;:!?]+$/, "");
+        const trailing = rawEmail.slice(cleanEmail.length);
+        return `[${cleanEmail}](mailto:${cleanEmail})${trailing}`;
+      }
+
+      return match;
+    });
+  }
+
   /* Fonction d'envoi connectée à l'API back-end /api/chat */
   async function send(evt) {
     evt.preventDefault();
@@ -222,13 +256,15 @@ function Contact({ props }) {
       dispatch(
         userSlice.actions.addChatMessage({
           content:
-            "Désolé, une erreur technique est survenue. Vous pouvez contacter Pierre directement par e-mail.",
-          contentEng: "Sorry, a technical error occurred.",
+            "Désolé, une erreur technique est survenue. Vous pouvez contacter Pierre directement [par e-mail](mailto:contact@pierre-le-developpeur.com).",
+          contentEng:
+            "Sorry, a technical error occurred. You can contact Pierre directly [by email](mailto:contact@pierre-le-developpeur.com).",
           sender: "pierre",
         }),
       );
     } finally {
       setIsLoading(false);
+      content.current?.focus();
       setTimeout(() => {
         const discussContainer = document.querySelector(".discuss");
         if (discussContainer) {
@@ -341,7 +377,7 @@ function Contact({ props }) {
           src={
             mood === "thx"
               ? "https://pierre-le-developpeur.com/assets/chatbot_bla.svg"
-              : "https://pierre-le-developpeur.com/assets/chatbot.svg"
+              : Chatbot
           }
           className="maGanache"
           alt="thank you"
@@ -350,8 +386,7 @@ function Contact({ props }) {
               "https://pierre-le-developpeur.com/assets/chatbot_bla.svg";
           }}
           onMouseOut={(e) => {
-            e.target.src =
-              "https://pierre-le-developpeur.com/assets/chatbot.svg";
+            e.target.src = Chatbot;
           }}
         ></img>
         <div
@@ -396,9 +431,9 @@ function Contact({ props }) {
                     <img
                       src={
                         message.sender === "pierre"
-                          ? "https://pierre-le-developpeur.com/assets/pierre.png"
+                          ? Chatbot
                           : message.sender === "user"
-                            ? "https://pierre-le-developpeur.com/assets/avatar.png"
+                            ? Avatar
                             : "https://pierre-le-developpeur.com/assets/thanks.png"
                       }
                       className="avatar discussContent"
@@ -421,7 +456,7 @@ function Contact({ props }) {
                             ),
                           }}
                         >
-                          {messageText}
+                          {formatLinksToMarkdown(messageText)}
                         </ReactMarkdown>
                       )}
                     </div>
@@ -431,7 +466,7 @@ function Contact({ props }) {
               {isLoading && (
                 <div className="oneMessage discussContent">
                   <img
-                    src="https://pierre-le-developpeur.com/assets/pierre.png"
+                    src={Chatbot}
                     className="avatar discussContent"
                     alt="avatar"
                   />

@@ -10,6 +10,21 @@
   padding: 0;
   box-sizing: border-box;
 }
+.contactField ul {
+  font-family: "abacaxi-devanagari", sans-serif;
+  font-weight: 700;
+  font-style: normal;
+  font-size: 1.2dvw;
+}
+@media (max-width: 650px) {
+  .contactField ul {
+    font-size: 0.7rem;
+  }
+}
+.contactField p,
+.contactField ul {
+  margin-bottom: 5px;
+}
 .contactField {
   position: relative;
   display: flex;
@@ -222,12 +237,7 @@
 }
 .contactField .discuss .txt {
   margin-left: 5px;
-  margin-top: -10px;
-}
-@media (max-width: 650px) {
-  .contactField .discuss .txt {
-    margin-top: 0;
-  }
+  margin-top: 8px;
 }
 .contactField .discuss .oneMessage {
   display: flex;
@@ -314,6 +324,9 @@
     top: 150px;
     top: calc(var(--app-height, 100dvh) - 301px);
     height: 100px;
+    padding: 5px;
+    background-color: #99477a;
+    color: white;
   }
 }
 .contactField .discuss textarea:focus {

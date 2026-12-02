@@ -11,6 +11,21 @@
     padding: 0;
     box-sizing: border-box;
   }
+  ul {
+    font-family: "abacaxi-devanagari", sans-serif;
+    font-weight: 700;
+    font-style: normal;
+    font-size: 1.2dvw;
+    //font-size: 1rem;
+    @media (max-width: 650px) {
+      font-size: 0.7rem;
+      //font-size: 2.5dvw;
+    }
+  }
+  p,
+  ul {
+    margin-bottom: 5px;
+  }
   position: relative;
   display: flex;
   flex-direction: column;
@@ -226,9 +241,9 @@
 
     .txt {
       margin-left: 5px;
-      margin-top: -10px;
+      margin-top: 8px;
       @media (max-width: 650px) {
-        margin-top: 0;
+        // margin-top: 0;
       }
     }
 
@@ -312,6 +327,9 @@
         top: 150px;
         top: calc(var(--app-height, 100dvh) - 301px);
         height: 100px;
+        padding: 5px;
+        background-color: #99477a;
+        color: white;
       }
     }
 
