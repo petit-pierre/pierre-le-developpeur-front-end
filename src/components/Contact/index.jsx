@@ -50,6 +50,7 @@ function Contact({ props }) {
 
   const dispatch = useDispatch();
   const content = useRef();
+  const pageScrollStyles = useRef(null);
 
   const mood = useSelector((state) => state.data.chatbotMood);
   const language = useSelector((state) => state.data.language);
@@ -57,8 +58,6 @@ function Contact({ props }) {
   const conversationId = useSelector((state) => state.data.conversationId);
   const histo = useSelector((state) => state.data.chatHisto);
 
-  const [scrollTop, setScrollTop] = useState(0);
-  const [oldScrollTop, setOldScrollTop] = useState(0);
   const [discus, setDiscus] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -91,8 +90,14 @@ function Contact({ props }) {
       window.visualViewport?.removeEventListener("resize", updateViewport);
       window.visualViewport?.removeEventListener("scroll", updateViewport);
       window.removeEventListener("resize", updateViewport);
-      document.removeEventListener("touchstart", handleTouchStart);
-      document.removeEventListener("touchmove", preventTouchScroll);
+      if (pageScrollStyles.current !== null) {
+        document.removeEventListener("touchstart", handleTouchStart);
+        document.removeEventListener("touchmove", preventTouchScroll);
+        document.documentElement.style.overflow =
+          pageScrollStyles.current.htmlOverflow;
+        document.body.style.overflow = pageScrollStyles.current.bodyOverflow;
+        pageScrollStyles.current = null;
+      }
     };
   }, []);
 
@@ -116,14 +121,6 @@ function Contact({ props }) {
       setFirstRender(false);
     }
   }, [discuss]);
-
-  useEffect(() => {
-    const onScroll = (e) => {
-      setScrollTop(e.target.documentElement.scrollTop);
-    };
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   // Gestion propre des écouteurs clic extérieur et touche Échap
   useEffect(() => {
@@ -245,9 +242,7 @@ function Contact({ props }) {
     evt?.stopPropagation();
     exitFullScreenMobile();
     setDiscus(false);
-    document.body.style.position = "";
-    document.body.style.top = "";
-    window.scrollTo(0, oldScrollTop);
+    unlockPageScroll();
     dispatch(userSlice.actions.setContactMenu(false));
   };
 
@@ -269,12 +264,6 @@ function Contact({ props }) {
   const fullScreenMobile = (evt) => {
     evt.preventDefault();
     document.querySelector(".bd")?.classList.add("fullScreen");
-    document.addEventListener("touchstart", handleTouchStart, {
-      passive: true,
-    });
-    document.addEventListener("touchmove", preventTouchScroll, {
-      passive: false,
-    });
     const discussContainer = document.querySelector(".discuss");
     if (discussContainer) {
       discussContainer.scrollTop = discussContainer.scrollHeight;
@@ -283,8 +272,6 @@ function Contact({ props }) {
 
   const exitFullScreenMobile = () => {
     document.querySelector(".bd")?.classList.remove("fullScreen");
-    document.removeEventListener("touchstart", handleTouchStart);
-    document.removeEventListener("touchmove", preventTouchScroll);
   };
 
   // Utilisé sur le onBlur du textarea pour ne pas couper le clic sur sendButton
@@ -295,13 +282,9 @@ function Contact({ props }) {
   };
 
   function openDial() {
-    if (discus !== true) {
-      setOldScrollTop(scrollTop);
-    }
     setDiscus(true);
     dispatch(userSlice.actions.setContactMenu(true));
-    document.body.style.position = "fixed";
-    document.body.style.top = "-" + oldScrollTop + "px";
+    lockPageScroll();
 
     if (document.querySelector(".bdLike") !== null) {
       document.querySelector(".bdLike").classList.remove("bdLike");
@@ -316,6 +299,34 @@ function Contact({ props }) {
         discussContainer.scrollTop = discussContainer.scrollHeight;
       }
     }, 100);
+  }
+
+  function lockPageScroll() {
+    if (pageScrollStyles.current !== null) return;
+
+    pageScrollStyles.current = {
+      htmlOverflow: document.documentElement.style.overflow,
+      bodyOverflow: document.body.style.overflow,
+    };
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    document.addEventListener("touchstart", handleTouchStart, {
+      passive: true,
+    });
+    document.addEventListener("touchmove", preventTouchScroll, {
+      passive: false,
+    });
+  }
+
+  function unlockPageScroll() {
+    if (pageScrollStyles.current === null) return;
+
+    document.removeEventListener("touchstart", handleTouchStart);
+    document.removeEventListener("touchmove", preventTouchScroll);
+    document.documentElement.style.overflow =
+      pageScrollStyles.current.htmlOverflow;
+    document.body.style.overflow = pageScrollStyles.current.bodyOverflow;
+    pageScrollStyles.current = null;
   }
 
   return (

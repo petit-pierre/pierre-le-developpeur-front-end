@@ -152,6 +152,13 @@
   height: 60px;
   position: fixed;
   top: 0px;
+}
+@media (max-width: 900px) {
+  .headerfield {
+    top: var(--app-offset-top, 0px);
+  }
+}
+.headerfield {
   z-index: 10;
 }
 .headerfield .logIn {
@@ -381,7 +388,7 @@
   }
   .header #icons {
     display: block;
-    position: fixed;
+    position: absolute;
     right: 35px;
     top: 35px;
   }

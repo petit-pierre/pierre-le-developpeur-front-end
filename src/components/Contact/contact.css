@@ -5,12 +5,6 @@
   }
 }
 
-@media (max-width: 900px) {
-  header {
-    top: var(--app-offset-top, 0px);
-  }
-}
-
 .contactField * {
   margin: 0;
   padding: 0;
