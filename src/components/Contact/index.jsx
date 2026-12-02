@@ -133,8 +133,10 @@ function Contact({ props }) {
         !evt.target.closest(".discuss") &&
         !evt.target.closest(".headerLogos")
       ) {
-        setDiscus(false);
-        dispatch(userSlice.actions.setContactMenu(false));
+        if (!evt.target.closest(".language")) {
+          setDiscus(false);
+          dispatch(userSlice.actions.setContactMenu(false));
+        }
       }
     };
 
@@ -318,6 +320,7 @@ function Contact({ props }) {
   };
 
   function openDial() {
+    content.current?.focus();
     setDiscus(true);
     dispatch(userSlice.actions.setContactMenu(true));
     lockPageScroll();

@@ -2,8 +2,10 @@ import { createSlice } from "@reduxjs/toolkit";
 
 const initialChatHisto = [
   {
-    content: "Bonjour ! Comment puis-je vous aider dans votre projet ?",
-    contentEng: "Hello! How can I help you with your project?",
+    content:
+      "Bonjour ! Je suis l'assistant IA de Pierre (cet échange lui est transmis par e-mail pour le suivi). Comment puis-je vous aider dans votre projet ?",
+    contentEng:
+      "Hello! I'm Pierre's AI assistant (this chat is sent to him by email for follow-up). How can I help you with your project?",
     sender: "pierre",
     blocks: [
       {
