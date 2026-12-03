@@ -79,129 +79,10 @@ function Project() {
     return () => window.removeEventListener("scroll", onScroll);
   }, [scrollToTop]);
 
-  /* ce code est inutile mais je le conserve encore un peu pour en etre sur
-  useEffect(() => {
-    const getLikes = async () => {
-      const getLikesResult = await dispatch(getLikesThunk());
-    };
-    getLikes();
-  }, []);
-  */
-
-  /*on recupere les infos du projet concerné par cette page*/
-
   const project = projects.find((project) => project.french_title === title);
 
-  // async function getOldLikes(response) {
-  //   const get = await fetch("https://api.pierre-le-developpeur.com/api/likes", {
-  //     method: "GET",
-  //   });
-  //   const newlikes = await get.json();
-  //   const found = newlikes.find((like) => like._id === response.message);
-
-  //   if (document.getElementById(response.message) != null) {
-  //     document.getElementById(response.message).innerText = Intl.NumberFormat(
-  //       "en-US",
-  //       {
-  //         notation: "compact",
-  //         maximumFractionDigits: 2,
-  //       },
-  //     ).format(found.likes);
-  //   }
-  // }
-
-  // socket.on("receive_message", (response) => {
-  //   let bd = document.querySelector(".bd");
-  //   if (bd !== null) {
-  //     bd.classList.add("bdLike");
-  //     //console.log(response.message);
-
-  //     if (bd.className.includes("bdMini") === true) {
-  //       bd.classList.remove("bdMini");
-
-  //       bd.childNodes[0].innerText = "Oh un like !";
-
-  //       setTimeout(() => {
-  //         if (bd.className.includes("bdMaxi")) {
-  //         } else {
-  //           bd.classList.add("bdMini");
-  //           bd.childNodes[0].innerText = "?";
-  //         }
-  //         bd.classList.remove("bdLike");
-  //       }, 1500);
-  //     }
-  //   }
-
-  //   setTimeout(() => {
-  //     getOldLikes(response);
-  //     //bd.className = "bdMini";
-  //   }, 150);
-  // });
-  // useEffect(() => {
-  //   async function getOldLikes(response) {
-  //     const get = await fetch(
-  //       "https://api.pierre-le-developpeur.com/api/likes",
-  //       {
-  //         method: "GET",
-  //       },
-  //     );
-  //     const newlikes = await get.json();
-  //     const found = newlikes.find((like) => like._id === response.message);
-
-  //     if (document.getElementById(response.message) != null) {
-  //       document.getElementById(response.message).innerText = Intl.NumberFormat(
-  //         "en-US",
-  //         {
-  //           notation: "compact",
-  //           maximumFractionDigits: 2,
-  //         },
-  //       ).format(found.likes);
-  //     }
-  //   }
-
-  //   const handleReceiveMessage = (response) => {
-  //     let bd = document.querySelector(".bd");
-  //     if (bd !== null) {
-  //       bd.classList.add("bdLike");
-
-  //       if (bd.className.includes("bdMini") === true) {
-  //         bd.classList.remove("bdMini");
-  //         bd.childNodes[0].innerText = "Oh un like !";
-  //         document.querySelector(".maGanache").src =
-  //           "https://pierre-le-developpeur.com/assets/chatbot_bla.svg";
-  //         setTimeout(() => {
-  //           document.querySelector(".maGanache").src =
-  //             "https://pierre-le-developpeur.com/assets/chatbot.svg";
-  //         }, 1000);
-
-  //         setTimeout(() => {
-  //           if (!bd.className.includes("bdMaxi")) {
-  //             bd.classList.add("bdMini");
-  //             bd.childNodes[0].innerText = "?";
-  //           }
-  //           bd.classList.remove("bdLike");
-  //         }, 1500);
-  //       }
-  //     }
-
-  //     setTimeout(() => {
-  //       getOldLikes(response);
-  //     }, 150);
-  //   };
-
-  //   // S'abonne une seule fois au montage
-  //   socket.on("receive_message", handleReceiveMessage);
-
-  //   return () => {
-  //     socket.off("receive_message", handleReceiveMessage);
-  //   };
-  // }, []);
   useEffect(() => {
-    // Écoute de l'événement WebSocket global émis par le serveur
     socket.on("receive_message", (data) => {
-      console.log("Mise à jour temps réel reçue pour le like :", data);
-
-      // Mise à jour instantanée du store Redux pour tous les clients connectés
       dispatch(
         userSlice.actions.updateLike({
           id: data.id,
@@ -209,13 +90,10 @@ function Project() {
         }),
       );
       dispatch(userSlice.actions.setChatbotMood("thx"));
-
-      // 3. Optionnel : le faire revenir à "normal" après 4 secondes
       setTimeout(() => {
         dispatch(userSlice.actions.setChatbotMood("normal"));
       }, 1500);
     });
-
     return () => {
       socket.off("receive_message");
     };

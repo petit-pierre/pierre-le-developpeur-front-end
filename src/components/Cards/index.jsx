@@ -2,7 +2,6 @@ import { useSelector } from "react-redux";
 import LikeButton from "../LikeButton";
 import Slider from "../Slider";
 import "./cards.css";
-import React from "react";
 import { HashLink } from "react-router-hash-link";
 
 function Cards({ project }) {
