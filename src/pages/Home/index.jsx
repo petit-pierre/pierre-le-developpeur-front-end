@@ -11,6 +11,8 @@ import NewAccueil from "../../components/NewAccueil";
 import Snow from "../../components/Snow";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 import { userSlice } from "../../Slices/userSlice";
 
@@ -60,20 +62,37 @@ function Home() {
     }
   }, []);
 
+  useEffect(() => {
+    AOS.init();
+  }, []);
+
   const [scrolling, setScrolling] = useState(false);
   const [scrollToTop, setScrollToTop] = useState(0);
 
+  // useEffect(() => {
+  //   const onScroll = (e) => {
+  //     setScrollToTop(e.target.documentElement.scrollTop);
+  //     setScrolling(e.target.documentElement.scrollTop > scrollToTop);
+  //   };
+  //   window.addEventListener("scroll", onScroll);
+  //   if (fond.current !== undefined) {
+  //     fond.current.style.opacity = `calc( 1 - ${scrollToTop / 1000})`;
+  //   }
+  //   return () => window.removeEventListener("scroll", onScroll);
+  // }, [scrollToTop]);
   useEffect(() => {
-    const onScroll = (e) => {
-      setScrollToTop(e.target.documentElement.scrollTop);
-      setScrolling(e.target.documentElement.scrollTop > scrollToTop);
+    const onScroll = () => {
+      if (fond.current) {
+        const opacity = Math.max(0, 1 - window.scrollY / 1000);
+        fond.current.style.opacity = opacity;
+      }
     };
-    window.addEventListener("scroll", onScroll);
-    if (fond.current !== undefined) {
-      fond.current.style.opacity = `calc( 1 - ${scrollToTop / 1000})`;
-    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll(); // applique l'opacité initiale
+
     return () => window.removeEventListener("scroll", onScroll);
-  }, [scrollToTop]);
+  }, []);
 
   function projectChoice() {
     setSortedProjects([]);

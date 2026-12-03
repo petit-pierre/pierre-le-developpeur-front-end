@@ -12,6 +12,9 @@ code {
 }*/
 
 //*{outline: 1px solid red;}
+html {
+  scroll-behavior: smooth;
+}
 
 * {
   overflow-anchor: none;
