@@ -1,115 +1,114 @@
-.collapseField{
-    .blank {
-        height: 10px;
-    }
-    .content-parent {
-        max-height: 0px;
-        overflow: hidden;
-        transform: translateY(0px);
-        transition: all ease 1.9s;
-        margin: 0px 0px 0px 0px;
-        z-index: -1;
-        width: 100%;
-    }  
-    .content-show {
-        overflow: hidden;
-        transform: translateY(0px);
-        transition: all ease 1.9s;
-        transition-delay: 0.6s; 
-        max-height: 150dvh;
-        margin: 0px 0px 0px 0px;
-        z-index: -1;
-        width: 100%;
-        .content{
-            border-radius: 0 0 20px 20px;
-        }
-    }
+.collapseField {
+  .blank {
+    height: 10px;
+  }
+  .content-parent {
+    max-height: 0px;
+    overflow: hidden;
+    transform: translateY(0px);
+    transition: all ease 1.9s;
+    margin: 0px 0px 0px 0px;
+    z-index: -1;
+    width: 100%;
+  }
+  .content-show {
+    overflow: hidden;
+    transform: translateY(0px);
+    transition: all ease 1.9s;
+    transition-delay: 0.6s;
+    max-height: 250dvh;
+    margin: 0px 0px 0px 0px;
+    z-index: -1;
+    width: 100%;
     .content {
-        margin-top: 0;
-        padding: 20px;
-        color: black;
-        background-color: white;
-        opacity: 0.8;
-        transition: all ease-in-out 4s; 
-        border-radius: 0 0 20px 20px;
-        display: flex;
-        flex-direction: column;
-        .logoAndTitle{
-            margin-bottom: 15px;
-        }
-        .logo{
-            margin: auto;
-            width: 20px;
-            height: 20px;
-            @media (min-width: 1600px){
-                width: 1.7vw;
-                height: 1.7vw;
-              }
-            padding-right: 10px;
-        }
+      border-radius: 0 0 20px 20px;
     }
-    .headerCollapse {
-        border: 0px;
-        height: 5dvh;
-        width: 100%;
-        background-color: #99477a;
-        color: white;
-        display: flex;
-        justify-content: space-between;
-        z-index: 3;
-        cursor: pointer;
-        min-height: 30px;
-        @media (min-width: 1600px){
-            min-height: 2.1vw;
-          }
-        @media (max-width: 650px) {
-            height: 5dvh;
-        }
-        span {
-            margin: auto;
-        }
-        img {
-            width: 24px;
-            height: 14px;
-            margin: auto;
-            cursor: pointer; 
-            @media (min-width: 1600px){
-                width: 2vw;
-                height: 1vw;
-              }
-        }
-        .hiddenArrow{
-            opacity: 0;
-        }
+  }
+  .content {
+    margin-top: 0;
+    padding: 20px;
+    color: black;
+    background-color: white;
+    opacity: 0.8;
+    transition: all ease-in-out 4s;
+    border-radius: 0 0 20px 20px;
+    display: flex;
+    flex-direction: column;
+    .logoAndTitle {
+      margin-bottom: 15px;
     }
-    .open{
-        border-radius:  20px 20px 0px 0px;
-        @media (min-width: 1600px){
-            border-radius:  2vw 2vw 0px 0px;
-          }
-        transition: 1s;
+    .logo {
+      margin: auto;
+      width: 20px;
+      height: 20px;
+      @media (min-width: 1600px) {
+        width: 1.7vw;
+        height: 1.7vw;
+      }
+      padding-right: 10px;
     }
-    .close{
-        border-radius:  20px 20px 20px 20px;
-        @media (min-width: 1600px){
-            border-radius:  2vw 2vw 2vw 2vw;
-          }
-        transition: all 3s;
-        transition-delay: 1.8s;
+  }
+  .headerCollapse {
+    border: 0px;
+    height: 5dvh;
+    width: 100%;
+    background-color: #99477a;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    z-index: 3;
+    cursor: pointer;
+    min-height: 30px;
+    @media (min-width: 1600px) {
+      min-height: 2.1vw;
     }
-    .openArrow {
-        transform: rotate(180deg);
-        transition: all ease 0.9s;  
+    @media (max-width: 650px) {
+      height: 5dvh;
     }
-    .closedArrow {
-        transform: rotate(0deg);
-        transition: all ease 0.9s;  
+    span {
+      margin: auto;
     }
-
+    img {
+      width: 24px;
+      height: 14px;
+      margin: auto;
+      cursor: pointer;
+      @media (min-width: 1600px) {
+        width: 2vw;
+        height: 1vw;
+      }
+    }
+    .hiddenArrow {
+      opacity: 0;
+    }
+  }
+  .open {
+    border-radius: 20px 20px 0px 0px;
+    @media (min-width: 1600px) {
+      border-radius: 2vw 2vw 0px 0px;
+    }
+    transition: 1s;
+  }
+  .close {
+    border-radius: 20px 20px 20px 20px;
+    @media (min-width: 1600px) {
+      border-radius: 2vw 2vw 2vw 2vw;
+    }
+    transition: all 3s;
+    transition-delay: 1.8s;
+  }
+  .openArrow {
+    transform: rotate(180deg);
+    transition: all ease 0.9s;
+  }
+  .closedArrow {
+    transform: rotate(0deg);
+    transition: all ease 0.9s;
+  }
 }
-.collapseField:hover{
-    .content{
-        opacity: 1;
-        transition: all ease-in-out 4s; 
-    }
+.collapseField:hover {
+  .content {
+    opacity: 1;
+    transition: all ease-in-out 4s;
+  }
 }

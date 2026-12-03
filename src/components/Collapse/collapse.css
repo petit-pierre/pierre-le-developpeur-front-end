@@ -15,7 +15,7 @@
   transform: translateY(0px);
   transition: all ease 1.9s;
   transition-delay: 0.6s;
-  max-height: 150dvh;
+  max-height: 250dvh;
   margin: 0px 0px 0px 0px;
   z-index: -1;
   width: 100%;

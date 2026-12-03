@@ -313,6 +313,47 @@ function Project() {
             ></AreaForText>
           </div>
         </div>
+        <div className="tools">
+          <div className="collapse" data-aos="fade-right">
+            <Collapse
+              name={language === "FR" ? "Competences" : "Skills"}
+              content={tadaTools.map((tool) => (
+                <div key={tool._id} className="collapseContent">
+                  <div className="logoAndTitle">
+                    <img
+                      src={tool.picture_url}
+                      alt="logo"
+                      className="logo"
+                    ></img>
+                    <p className="toolTitle">{tool.title} </p>
+                  </div>
+                </div>
+              ))}
+            ></Collapse>
+          </div>
+
+          <div className="collapse" data-aos="fade-left">
+            <Collapse
+              name="Soft skills"
+              content={tadaSkills.map((skill) => (
+                <div key={skill._id} className="collapseContent">
+                  <div className="logoAndTitle">
+                    <img
+                      src={skill.picture_url}
+                      alt="logo"
+                      className="logo"
+                    ></img>
+                    <p className="toolTitle">
+                      {language === "FR"
+                        ? skill.french_title
+                        : skill.english_title}{" "}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            ></Collapse>
+          </div>
+        </div>
         <div className="description">
           {project.details.map((slide) =>
             slide.alt === "Video" ? (
@@ -382,47 +423,6 @@ function Project() {
               </div>
             ),
           )}
-        </div>
-        <div className="tools">
-          <div className="collapse" data-aos="fade-right">
-            <Collapse
-              name={language === "FR" ? "Competences" : "Skills"}
-              content={tadaTools.map((tool) => (
-                <div key={tool._id} className="collapseContent">
-                  <div className="logoAndTitle">
-                    <img
-                      src={tool.picture_url}
-                      alt="logo"
-                      className="logo"
-                    ></img>
-                    <p className="toolTitle">{tool.title} </p>
-                  </div>
-                </div>
-              ))}
-            ></Collapse>
-          </div>
-
-          <div className="collapse" data-aos="fade-left">
-            <Collapse
-              name="Soft skills"
-              content={tadaSkills.map((skill) => (
-                <div key={skill._id} className="collapseContent">
-                  <div className="logoAndTitle">
-                    <img
-                      src={skill.picture_url}
-                      alt="logo"
-                      className="logo"
-                    ></img>
-                    <p className="toolTitle">
-                      {language === "FR"
-                        ? skill.french_title
-                        : skill.english_title}{" "}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            ></Collapse>
-          </div>
         </div>
 
         <Contact props={{ likeId: "65dc9d6a700bae9e300a79aa" }} />
