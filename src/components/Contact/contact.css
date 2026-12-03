@@ -10,16 +10,21 @@
   padding: 0;
   box-sizing: border-box;
 }
-.contactField ul {
+.contactField ul,
+.contactField textarea {
   font-family: "abacaxi-devanagari", sans-serif;
   font-weight: 700;
   font-style: normal;
   font-size: 1.2dvw;
 }
 @media (max-width: 650px) {
-  .contactField ul {
+  .contactField ul,
+  .contactField textarea {
     font-size: 0.7rem;
   }
+}
+.contactField textarea {
+  font-weight: 400;
 }
 .contactField p,
 .contactField ul {
@@ -48,6 +53,7 @@
   }
 }
 .contactField .bdMini {
+  z-index: 10;
   background-color: white;
   width: 0px;
   height: 0px;
@@ -267,7 +273,7 @@
 .contactField .discuss .sendButton {
   width: calc(18% - 30px);
   min-width: 30px;
-  height: 6vh;
+  height: 8vh;
   display: flex;
   cursor: pointer;
 }
@@ -279,7 +285,7 @@
   background-color: white;
   border-radius: 10px;
   position: absolute;
-  bottom: 15px;
+  bottom: 10px;
   right: 15px;
   animation: infinite clignote;
   animation-duration: 2000ms;
@@ -308,7 +314,7 @@
   bottom: 10px;
   left: 10px;
   width: calc(85% - 30px);
-  height: 6vh;
+  height: 8vh;
   resize: none;
   border-bottom-left-radius: 20px 20px;
   transition: 0.1s;

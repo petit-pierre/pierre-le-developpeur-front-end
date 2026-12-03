@@ -59,11 +59,11 @@
 }
 .newAccueil .intro .purpleAndWitheTextarea:hover {
   /*.cv{
-      background-color: white;
-      color: black;
-      transition: 0.5s;
-      border: 2px solid black;
-  }*/
+              background-color: white;
+              color: black;
+              transition: 0.5s;
+              border: 2px solid black;
+          }*/
 }
 .newAccueil .intro {
   width: 60%;
@@ -79,24 +79,24 @@
 }
 .newAccueil .intro {
   /*.textareafield{
-      width: 60%;
-      position: absolute;
-      bottom: 10vh;
-  }*/
+          width: 60%;
+          position: absolute;
+          bottom: 10vh;
+      }*/
 }
 .newAccueil .intro .cv {
-  border: 2px solid #99477a;
+  border: 2px solid rgba(153, 71, 122, 0);
   border-radius: 14px;
   background-color: #99477a;
   color: white;
   cursor: pointer;
-  padding: 10px;
-  margin-left: 20px;
-  display: block;
+  padding: 14px;
+  display: flex;
   margin-bottom: 20px;
 }
 .newAccueil .intro .cv p {
   display: inline;
+  margin: auto;
 }
 .newAccueil .intro .cv:hover {
   background-color: white;
