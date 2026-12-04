@@ -1,18 +1,13 @@
 import { useSelector } from "react-redux";
 import ReactMarkdown from "react-markdown";
-import "./textArea.css";
+import "./index.css";
 import LikeButton from "../LikeButton";
 import Cofee from "../Cofee/index.jsx";
 
 function AreaForText({ props, content }) {
   const language = useSelector((state) => state.data.language);
-  /*const linkRegExp = new RegExp(
-    "\\[+[a-z0A-Z-9\\/ :._-]+\\]+\\(+[a-zA-Z0-9\\/ :._-]+\\)"
-  );*/
-  //const strongRegExp = new RegExp("\\*+\\*+[a-z0A-Z-9\\/:._-]+\\*+\\*");
-  //const strongRegExp = new RegExp("\\*+\\*");
-  let french = props.french.split(`\n`);
 
+  let french = props.french.split(`\n`);
   let english = props.english.split(`\n`);
 
   return (

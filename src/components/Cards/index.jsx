@@ -12,7 +12,6 @@ function Cards({ project }) {
     <div
       className="cardField"
       data-aos="fade-right"
-      // data-aos-offset="150"
       title={project.studie ? "projet d'étude" : ""}
     >
       <HashLink to={"/Project/" + project.french_title + "#project"}>

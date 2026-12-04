@@ -1,6 +1,6 @@
 import Arrow from "../../assets/Vector.png";
-import "./collapse.css";
-import React, { useState } from "react";
+import "./index.css";
+import { useState } from "react";
 
 function Collapse({ name, content }) {
   const [open, setOPen] = useState(false);

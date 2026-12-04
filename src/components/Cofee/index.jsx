@@ -1,13 +1,10 @@
-import "./cofee.css";
+import "./index.css";
+import CofeePic from "./cofee.png";
 
 function Cofee() {
   return (
     <div className="cofeeContainer">
-      <img
-        src="https://pierre-le-developpeur.com/assets/cofee.png"
-        className="cofee"
-        alt="cofee"
-      ></img>
+      <img src={CofeePic} className="cofee" alt="cofee"></img>
       <div className="smoke">
         <div className="cofeeSmoke"></div>
         <div className="cofeeSmoke secondSmoke"></div>

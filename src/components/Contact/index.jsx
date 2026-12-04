@@ -1,5 +1,5 @@
 import { useDispatch, useSelector } from "react-redux";
-import "./contact.css";
+import "./index.css";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import Typewrite from "../Typewrite";
@@ -48,7 +48,7 @@ const preventTouchScroll = (e) => {
   }
 };
 
-function Contact({ props }) {
+function Contact() {
   const [firstRender, setFirstRender] = useState(true);
 
   const dispatch = useDispatch();
@@ -205,7 +205,6 @@ function Contact({ props }) {
       }),
     );
     content.current.value = "";
-    // content.current.style.height = "auto";
     setIsLoading(true);
 
     // Scroll immédiat pour afficher le message utilisateur + les "..."
