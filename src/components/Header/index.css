@@ -160,7 +160,7 @@
   }
 }
 .headerfield {
-  z-index: 10;
+  z-index: 12;
 }
 .headerfield .logIn {
   filter: invert(1);
@@ -433,4 +433,4 @@
   .header h1 {
     font-size: 1.4rem;
   }
-}/*# sourceMappingURL=header.css.map */
+}/*# sourceMappingURL=index.css.map */

@@ -2,20 +2,20 @@
   overflow: hidden;
   background: linear-gradient(rgba(0, 0, 255, 0), rgba(157, 59, 143, 0));
 }
-.snowFall ul, .snowFall li, .snowFall blockquote, .snowFall p {
+.snowFall ul,
+.snowFall li,
+.snowFall blockquote,
+.snowFall p {
   margin: 0;
   padding: 0;
   border: none;
   list-style: none;
 }
-.snowFall body {
-  background: #333;
-  overflow: hidden;
-}
 .snowFall {
   /* Start */
 }
-.snowFall .side::before, .snowFall .side::after {
+.snowFall .side::before,
+.snowFall .side::after {
   display: none;
 }
 .snowFall .side .md > blockquote:last-of-type,
@@ -54,7 +54,7 @@
 .snowFall .side .md > blockquote:last-of-type p:nth-of-type(4),
 .snowFall .side .md > blockquote:last-of-type p:nth-of-type(6) {
   animation: sw 5s cubic-bezier(0.445, 0.05, 0.55, 0.95) infinite alternate;
-  transform: translateX(-50px);
+  transform: translateX(-50px) translateZ(-200px);
 }
 .snowFall .side .md > blockquote:last-of-type p:nth-of-type(1) a,
 .snowFall .side .md > blockquote:last-of-type p:nth-of-type(2) a {
@@ -64,7 +64,7 @@
   animation-duration: 35s;
 }
 .snowFall .side .md > blockquote:last-of-type p:nth-of-type(1) a {
-  transform: translateZ(-25px);
+  transform: translateZ(-100px);
   animation-name: sF;
   width: 4000px;
   top: -500px;
@@ -80,7 +80,7 @@
 }
 .snowFall .side .md > blockquote:last-of-type p:nth-of-type(6) a {
   animation-duration: 5s;
-  transform: translateZ(75px);
+  transform: translateZ(25px);
   animation-name: sC;
 }
 @keyframes s {
@@ -90,16 +90,16 @@
 }
 @keyframes sC {
   0% {
-    transform: translateY(-1000px) translateZ(75px);
+    transform: translateY(-1000px) translateZ(25px);
   }
 }
 @keyframes sF {
   0% {
-    transform: translateY(-1000px) translateZ(-25px);
+    transform: translateY(-1000px) translateZ(-100px);
   }
 }
 @keyframes sw {
   to {
-    transform: translateX(50px);
+    transform: translateX(50px) translateZ(-200px);
   }
-}/*# sourceMappingURL=snow.css.map */
+}/*# sourceMappingURL=index.css.map */

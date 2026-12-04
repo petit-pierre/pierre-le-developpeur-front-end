@@ -113,7 +113,7 @@
   z-index: 3;
   bottom: 10px;
   font-size: 18px;
-  color: #FFF;
+  color: #fff;
   padding: 10px;
   border-radius: 20px;
   display: flex;
@@ -236,4 +236,4 @@
 
 .sliderField .likeContainer {
   bottom: 30px;
-}/*# sourceMappingURL=slider.css.map */
+}/*# sourceMappingURL=index.css.map */

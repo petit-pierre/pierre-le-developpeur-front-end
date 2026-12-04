@@ -1,4 +1,4 @@
-import "./snow.css";
+import "./index.css";
 
 function Snow() {
   return (

@@ -1,4 +1,4 @@
-import "./react.css";
+import "./index.css";
 
 function React() {
   const handleClick = () => {

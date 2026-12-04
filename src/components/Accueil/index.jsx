@@ -1,7 +1,11 @@
 import { useSelector } from "react-redux";
-import AreaForText from "../../components/AreaForText";
+
+import AreaForText from "../AreaForText";
 import React from "../React";
-import "./newaccueil.css";
+
+import "./index.css";
+
+import Portrait from "./portrait.png";
 
 function Accueil() {
   const language = useSelector((state) => state.data.language);
@@ -54,10 +58,7 @@ function Accueil() {
         <div className="react">
           <React></React>
         </div>
-        <img
-          src="https://pierre-le-developpeur.com/assets/portrait.png"
-          alt="accueil"
-        />
+        <img src={Portrait} alt="accueil" />
       </div>
     </div>
   );

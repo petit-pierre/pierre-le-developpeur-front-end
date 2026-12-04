@@ -1,77 +1,59 @@
-import { socket } from "../../socket";
-import "./like.css";
+import { useState } from "react";
 import { useSelector } from "react-redux";
+
+import "./index.css";
+
+import Like from "./logo like.png";
 
 function LikeButton({ propsLike }) {
   const likes = useSelector((state) => state.data.likes);
+  const [isChecked, setIsChecked] = useState(false);
 
-  const sendLike = (evt, propsLike) => {
+  const found = likes.find((like) => like._id === propsLike.id);
+
+  const sendLike = async (evt) => {
     evt.preventDefault();
-    let message = propsLike.id;
+    if (!found || isChecked) return;
 
-    let counter = document.getElementById(propsLike.id).innerText;
-    const like = {
-      likes: parseInt(counter) + 1,
-    };
-    putOldLikes(propsLike, like);
-    let target = evt.currentTarget;
+    setIsChecked(true);
     setTimeout(() => {
-      socket.emit("send_message", { message });
+      setIsChecked(false);
     }, 1200);
-    target.classList.add("checked");
-    setTimeout(() => {
-      target.classList.remove("checked");
-    }, 1200);
-    document.querySelector(".maGanache").src =
-      "https://pierre-le-developpeur.com/assets/chatbot_thx.svg";
-    setTimeout(() => {
-      document.querySelector(".maGanache").src =
-        "https://pierre-le-developpeur.com/assets/chatbot.svg";
-    }, 1000);
-  };
 
-  async function putOldLikes(propsLike, like) {
-    const put = await fetch(
-      "https://api.pierre-le-developpeur.com/api/likes/" + propsLike.id,
+    await fetch(
+      `https://api.pierre-le-developpeur.com/api/likes/${propsLike.id}`,
       {
         method: "PUT",
         headers: {
           Accept: "application/json",
           "Content-Type": "application/json;charset=utf-8",
         },
-        body: JSON.stringify(like),
+        body: JSON.stringify({ likes: found.likes + 1 }),
       },
     );
-  }
+  };
 
-  const found = likes.find((like) => like._id === propsLike.id);
+  if (!found) return null;
 
   return (
     <div className="likeContainer">
-      <div className={"like likeColor" + propsLike.color}>
+      <div className={`like likeColor${propsLike.color}`}>
         <p id={propsLike.id}>
-          {" "}
           {Intl.NumberFormat("en-US", {
             notation: "compact",
             maximumFractionDigits: 2,
-          }).format(found.likes)}{" "}
+          }).format(found.likes)}
         </p>
         <button
           name={propsLike.id}
-          className={
-            propsLike.color === "withe"
-              ? "buttonLike button withLike " + propsLike.id
-              : "buttonLike button " + propsLike.id
-          }
-          onClick={(evt) => sendLike(evt, propsLike)}
+          className={`buttonLike button ${
+            propsLike.color === "withe" ? "withLike " : ""
+          }${propsLike.id}${isChecked ? " checked" : ""}`}
+          onClick={sendLike}
           tabIndex={-1}
         >
           <div className="pocContain">
-            <img
-              src="https://pierre-le-developpeur.com/assets/logo like.png"
-              alt="logo like"
-              className="logoLike"
-            ></img>
+            <img src={Like} alt="logo like" className="logoLike" />
           </div>
         </button>
       </div>

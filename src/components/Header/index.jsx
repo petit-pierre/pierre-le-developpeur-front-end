@@ -1,70 +1,40 @@
-import "./header.css";
+import "./index.css";
+
 import { useEffect, useState } from "react";
-import burgerIcon from "../../assets/burger.svg";
 import { userSlice } from "../../Slices/userSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { HashLink } from "react-router-hash-link";
 import { Link } from "react-router-dom";
+
 import React from "../../components/React";
+
+import burgerIcon from "./burger.svg";
+import Login from "./login.png";
+import Logout from "./logout.png";
+import LogoMalt from "./logo malt.png";
+import LogoGithub from "./logo github.png";
+import LogoLinkedin from "./logo linkedin.png";
+import LogoTel from "./logo_tel.png";
 
 function Header() {
   const dispatch = useDispatch();
 
-  /*on recupere les valeurs du store redux*/
-
   const language = useSelector((state) => state.data.language);
   const token = useSelector((state) => state.data.token);
-  const discuss = useSelector((state) => state.data.contactMenu);
-
-  /*on declare une variable pour l'ouverture et la fermeture du menu burger (pour la version mobile)*/
 
   const [burger, setBurger] = useState(false);
 
-  /*on ferme la modale contact a l'ouverture du menu burger et l'ouvre a la fermeture (si besoin)*/
-
   useEffect(() => {
     if (burger === true) {
-      if (document.querySelector(".contactField") != null) {
-        document.querySelector(".contactField").classList.add("contactHidden");
-      }
-    } else {
-      if (document.querySelector(".contactField") != null) {
-        document
-          .querySelector(".contactField")
-          .classList.remove("contactHidden");
-      }
+      dispatch(userSlice.actions.setContactMenu(false));
     }
   }, [burger]);
-
-  /*logique pour la deconnexion du back*/
 
   const signOut = () => {
     localStorage.clear();
     dispatch(userSlice.actions.setToken(null));
-    burgerOff();
-  };
-
-  /*fermeture du menu burger en mobile*/
-
-  function burgerOff() {
     setBurger(false);
-  }
-
-  /*ouverture de la modale (et fermeture du burger menu) avec le clavier (pour l'accessibilité)*/
-
-  /*fermeture de la modale (et fermeture du burger menu)*/
-
-  function closeDial() {
-    dispatch(userSlice.actions.setContactMenu(false));
-    burgerOff();
-  }
-
-  /*ouverture/fermeture du burger menu*/
-
-  function changeBurger() {
-    setBurger(!burger);
-    dispatch(userSlice.actions.setContactMenu(false));
-  }
+  };
 
   /*changement de la langue (francais/anglais) avec le clavier pour l'accessibilité*/
 
@@ -80,6 +50,7 @@ function Header() {
     language === "FR"
       ? dispatch(userSlice.actions.setLanguage("ENG"))
       : dispatch(userSlice.actions.setLanguage("FR"));
+    setBurger(false);
   }
   return (
     <header className="allHeader">
@@ -95,11 +66,7 @@ function Header() {
                   rel="noopener noreferrer"
                   tabIndex={2}
                 >
-                  <img
-                    src="https://pierre-le-developpeur.com/assets/logo malt.png"
-                    alt="logo malt"
-                    className="logo"
-                  ></img>
+                  <img src={LogoMalt} alt="logo malt" className="logo"></img>
                 </a>
                 <a
                   href="https://github.com/petit-pierre"
@@ -109,7 +76,7 @@ function Header() {
                   tabIndex={2}
                 >
                   <img
-                    src="https://pierre-le-developpeur.com/assets/logo github.png"
+                    src={LogoGithub}
                     alt="logo github"
                     className="logo"
                   ></img>
@@ -122,30 +89,46 @@ function Header() {
                   tabIndex={3}
                 >
                   <img
-                    src="https://pierre-le-developpeur.com/assets/logo linkedin.png"
+                    src={LogoLinkedin}
                     alt="logo linkedin"
                     className="logo"
                   ></img>
                 </a>
               </div>
 
-              <HashLink onClick={closeDial} to="/#accueil" tabIndex={4}>
+              <HashLink
+                onClick={() => setBurger(false)}
+                to="/#accueil"
+                tabIndex={4}
+              >
                 <div className="discussContent li links txtLinks">
                   {language === "FR" ? "Accueil" : "Welcome"}
                 </div>
               </HashLink>
-              <HashLink onClick={closeDial} to="/#reco" tabIndex={5}>
+              <HashLink
+                onClick={() => setBurger(false)}
+                to="/#reco"
+                tabIndex={5}
+              >
                 <div className="discussContent li links txtLinks">
                   {language === "FR" ? "Recommandation" : "Advice"}
                 </div>
               </HashLink>
-              <HashLink onClick={closeDial} to="/#competences" tabIndex={6}>
+              <HashLink
+                onClick={() => setBurger(false)}
+                to="/#competences"
+                tabIndex={6}
+              >
                 <div className="discussContent li links txtLinks">
                   {" "}
                   {language === "FR" ? "Compétences" : "Skills"}
                 </div>
               </HashLink>
-              <HashLink onClick={closeDial} to="/#projets" tabIndex={7}>
+              <HashLink
+                onClick={() => setBurger(false)}
+                to="/#projets"
+                tabIndex={7}
+              >
                 <div className="discussContent li links txtLinks">
                   {language === "FR" ? "Projets" : "Projects"}
                 </div>
@@ -168,24 +151,20 @@ function Header() {
               {token === null ? (
                 <Link
                   to="/Sign-in"
-                  onClick={closeDial}
+                  onClick={() => setBurger(false)}
                   className="logPlace"
                   tabIndex={9}
                 >
-                  <img
-                    src="https://www.pierre-le-developpeur.com/assets/login.png"
-                    alt="log in logo"
-                    className="logIn"
-                  ></img>
+                  <img src={Login} alt="log in logo" className="logIn"></img>
                 </Link>
               ) : (
                 <div className="logPlace">
-                  <Link to="/User" onClick={closeDial} tabIndex={9}>
-                    <img
-                      src="https://www.pierre-le-developpeur.com/assets/login.png"
-                      alt="log in logo"
-                      className="logIn"
-                    ></img>
+                  <Link
+                    to="/User"
+                    onClick={() => setBurger(false)}
+                    tabIndex={9}
+                  >
+                    <img src={Login} alt="log in logo" className="logIn"></img>
                   </Link>
                   <Link
                     to="/"
@@ -193,7 +172,7 @@ function Header() {
                     tabIndex={token !== null ? 9 : -1}
                   >
                     <img
-                      src="https://www.pierre-le-developpeur.com/assets/logout.png"
+                      src={Logout}
                       alt="log out logo"
                       className="logIn out"
                     ></img>
@@ -202,7 +181,7 @@ function Header() {
               )}
               <div className="marge"></div>
             </div>
-            <div id="icons" onClick={changeBurger}>
+            <div id="icons" onClick={() => setBurger(!burger)}>
               <img
                 src={burgerIcon}
                 alt="burger menu"
@@ -213,16 +192,12 @@ function Header() {
           </nav>
         </div>
         <a href="tel:+33672094328" className="logotel">
-          <img
-            src="https://pierre-le-developpeur.com/assets/logo_tel.png"
-            alt="logo telephone"
-          ></img>
+          <img src={LogoTel} alt="logo telephone"></img>
         </a>
         <div className="animReact">
           <React></React>
         </div>
       </div>
-
       <div className="shape"></div>
       <div className="placeforheader"></div>
     </header>

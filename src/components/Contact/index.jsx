@@ -6,7 +6,11 @@ import Typewrite from "../Typewrite";
 import { userSlice } from "../../Slices/userSlice";
 
 import Chatbot from "./chatbot.svg";
+import ChatBla from "./chatbot_bla.svg";
+import chatThx from "./chatbot_thx.svg";
 import Avatar from "./avatar.png";
+import Cross from "./cross.png";
+import Send from "./send_mail.png";
 
 // Gestion du scroll tactile hors composant (référence stable pour add/removeEventListener)
 let touchStartY = 0;
@@ -376,16 +380,11 @@ function Contact() {
         tabIndex={13}
       >
         <img
-          src={
-            mood === "thx"
-              ? "https://pierre-le-developpeur.com/assets/chatbot_bla.svg"
-              : Chatbot
-          }
+          src={mood === "thx" ? chatThx : Chatbot}
           className="maGanache"
           alt="thank you"
           onMouseOver={(e) => {
-            e.target.src =
-              "https://pierre-le-developpeur.com/assets/chatbot_bla.svg";
+            e.target.src = ChatBla;
           }}
           onMouseOut={(e) => {
             e.target.src = Chatbot;
@@ -505,7 +504,7 @@ function Contact() {
                 {" "}
                 {/* <p>{">>>"}</p> */}
                 <img
-                  src="https://pierre-le-developpeur.com/assets/send_mail.png"
+                  src={Send}
                   alt="send message"
                   className="discussContent"
                 ></img>
@@ -515,11 +514,7 @@ function Contact() {
                 onClick={(evt) => closeDial(evt)}
                 tabIndex={discus === true ? 12 : -1}
               >
-                <img
-                  src="https://pierre-le-developpeur.com/assets/cross.png"
-                  alt="cross"
-                  className="cross"
-                ></img>
+                <img src={Cross} alt="cross" className="cross"></img>
               </button>
             </div>
           )}

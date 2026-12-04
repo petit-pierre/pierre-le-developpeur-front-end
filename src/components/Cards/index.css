@@ -37,7 +37,7 @@
   background: linear-gradient(90deg, rgb(255, 255, 255) 0%, var(--grad-mid) 67%, var(--grad-end) 100%);
   transition: box-shadow 0.3s ease-out, --grad-mid 0.3s ease-out, --grad-end 0.3s ease-out;
 }
-.cardField a:hover {
+.cardField a:hover, .cardField a:focus {
   box-shadow: 0px 2px 10px 5px rgba(0, 0, 0, 0.2);
   --grad-mid: rgba(153, 71, 122, 0.627);
   --grad-end: rgba(153, 71, 122, 0.8);
@@ -69,6 +69,7 @@
 .cardField .toolsCard {
   position: absolute;
   bottom: 10px;
+  width: 70%;
 }
 @media (max-width: 900px) {
   .cardField .toolsCard {

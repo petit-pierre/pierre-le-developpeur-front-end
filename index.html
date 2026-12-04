@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="utf-8" />
     <link rel="icon" href="./favicon.png" />
@@ -75,24 +75,68 @@
         s.parentNode.insertBefore(tk, s);
       })(document);
     </script>
-    <!-- <script>
-      AOS.init();
-    </script> -->
-    <!--
-      manifest.json provides metadata used when your web app is installed on a
-      user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
-    -->
-    <!-- <link rel="manifest" href="%PUBLIC_URL%/manifest.json" /> -->
-    <!--
-      Notice the use of %PUBLIC_URL% in the tags above.
-      It will be replaced with the URL of the `public` folder during the build.
-      Only files inside the `public` folder can be referenced from the HTML.
-
-      Unlike "/favicon.ico" or "favicon.ico", "%PUBLIC_URL%/favicon.ico" will
-      work correctly both with client-side routing and a non-root public URL.
-      Learn how to configure a non-root public URL by running `npm run build`.
-    -->
     <title>Pierre le developpeur</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://pierre-le-developpeur.com/#person",
+            "name": "Pierre Aubrée",
+            "url": "https://pierre-le-developpeur.com/",
+            "image": "https://pierre-le-developpeur.com/assets/portrait.png",
+            "jobTitle": "Développeur Web Full-Stack & Intégrateur Freelance",
+            "description": "Développeur web et intégrateur freelance spécialisé en React, Vue.js, Node.js, PHP/Symfony, Sass, accessibilité RGAA/WCAG et éco-conception.",
+            "address": {
+              "@type": "PostalAddress",
+              "addressRegion": "Oise, Hauts-de-France",
+              "addressCountry": "FR"
+            },
+            "knowsAbout": [
+              "HTML5",
+              "CSS3",
+              "Sass",
+              "JavaScript",
+              "React",
+              "Vue.js",
+              "Node.js",
+              "PHP",
+              "Symfony",
+              "WordPress",
+              "Accessibilité numérique (RGAA / WCAG)",
+              "Éco-conception web"
+            ],
+            "sameAs": [
+              "https://www.linkedin.com/in/pierre-aubr%C3%A9e/",
+              "https://github.com/petit-pierre"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://pierre-le-developpeur.com/#website",
+            "url": "https://pierre-le-developpeur.com/",
+            "name": "Pierre Aubrée — Développeur Web Freelance",
+            "inLanguage": ["fr-FR", "en-US"],
+            "publisher": {
+              "@id": "https://pierre-le-developpeur.com/#person"
+            }
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://pierre-le-developpeur.com/#profilepage",
+            "url": "https://pierre-le-developpeur.com/",
+            "name": "Portfolio de Pierre Aubrée",
+            "isPartOf": {
+              "@id": "https://pierre-le-developpeur.com/#website"
+            },
+            "mainEntity": {
+              "@id": "https://pierre-le-developpeur.com/#person"
+            }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

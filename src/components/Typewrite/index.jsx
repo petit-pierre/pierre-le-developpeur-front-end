@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import "./typewrite.css";
 
 function Typewrite({ props = {} }) {
   const { text = "", setWriter, writer, bIdx } = props;
@@ -14,11 +13,9 @@ function Typewrite({ props = {} }) {
 
     if (!text) {
       if (!isSequenced) return;
-
       const timeout = setTimeout(() => {
         setWriter((currentWriter) => currentWriter + 1);
       }, 0);
-
       return () => clearTimeout(timeout);
     }
 
@@ -34,7 +31,6 @@ function Typewrite({ props = {} }) {
       timeout = setTimeout(
         () => {
           if (cancelled) return;
-
           characterIndex += 1;
           setTyped({ source: text, value: text.slice(0, characterIndex) });
 
@@ -44,13 +40,10 @@ function Typewrite({ props = {} }) {
             setWriter((currentWriter) => currentWriter + 1);
           }
         },
-
         Math.floor(Math.random() * 90 + 10),
       );
     };
-
     typeNextCharacter();
-
     return () => {
       cancelled = true;
       clearTimeout(timeout);

@@ -6,7 +6,7 @@ import Contact from "../../components/Contact";
 import Collapse from "../../components/Collapse";
 import Cards from "../../components/Cards";
 import AreaForText from "../../components/AreaForText";
-import NewAccueil from "../../components/NewAccueil";
+import Accueil from "../../components/Accueil";
 import Snow from "../../components/Snow";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -168,7 +168,7 @@ function Home() {
           />
           <div className="without">
             <span id="accueil"></span>
-            <NewAccueil></NewAccueil>
+            <Accueil></Accueil>
 
             <div className="reco">
               <span id="reco" className="recoAnchor"></span>

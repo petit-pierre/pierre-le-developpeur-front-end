@@ -39,7 +39,7 @@
   }
 }
 .home .without {
-  background-color: white;
+  background: linear-gradient(to bottom, rgb(255, 255, 255) 0%, rgb(255, 255, 255) 70%, rgba(255, 255, 255, 0) 100%);
 }
 .home {
   position: relative;
