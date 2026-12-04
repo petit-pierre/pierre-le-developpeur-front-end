@@ -42,6 +42,11 @@ function Cards({ project }) {
                 <p className="texte"> {project.english_resum} </p>
               </>
             )}
+            {language === "FR" ? (
+              <p className="more texte">en savoir plus ...</p>
+            ) : (
+              <p className="more texte">click to see more ...</p>
+            )}
             <div className="toolsCard">
               {project.tools.map((tool, index) => (
                 <img
@@ -53,11 +58,6 @@ function Cards({ project }) {
                 />
               ))}
             </div>
-            {/* {language === "FR" ? (
-              <p className="more texte">en savoir plus ...</p>
-            ) : (
-              <p className="more texte">click to see more ...</p>
-            )} */}
 
             <div className="likeCard">
               <LikeButton
