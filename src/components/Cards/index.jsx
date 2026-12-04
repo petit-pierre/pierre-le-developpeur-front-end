@@ -1,6 +1,6 @@
 import { useSelector } from "react-redux";
 import LikeButton from "../LikeButton";
-//import Slider from "../Slider";
+import Slider from "../Slider";
 import "./index.css";
 import { HashLink } from "react-router-hash-link";
 
@@ -16,24 +16,14 @@ function Cards({ project }) {
       title={project.studie ? "projet d'étude" : ""}
     >
       <HashLink to={"/Project/" + project.french_title + "#project"}>
-        {/* <div className="logoCards">
-          {project.studie === true && (
-            <img
-              src="https://pierre-le-developpeur.com/assets/studies.png"
-              className="studies"
-              alt="studies icon"
-              title={language === "FR" ? "projet d'étude" : "study project"}
-            ></img>
-          )}
-        </div> */}
         <div>
-          {/* <div className="cardSlide">
+          <div className="cardSlide">
             <Slider
               sliders={project.sliders}
               mini={true}
               likeId={project.slider_likes_id}
             ></Slider>
-          </div> */}
+          </div>
           <div className="cardResum">
             {language === "FR" ? (
               <>
@@ -52,20 +42,22 @@ function Cards({ project }) {
                 <p className="texte"> {project.english_resum} </p>
               </>
             )}
-            {project.tools.map((tool, index) => (
-              <img
-                key={index}
-                src={tools.find((t) => t._id === tool.id).picture_url}
-                alt={tool.name}
-                title={tool.name}
-                className="toolCard"
-              />
-            ))}
-            {language === "FR" ? (
+            <div className="toolsCard">
+              {project.tools.map((tool, index) => (
+                <img
+                  key={index}
+                  src={tools.find((t) => t._id === tool.id).picture_url}
+                  alt={tool.name}
+                  title={tool.name}
+                  className="toolCard"
+                />
+              ))}
+            </div>
+            {/* {language === "FR" ? (
               <p className="more texte">en savoir plus ...</p>
             ) : (
               <p className="more texte">click to see more ...</p>
-            )}
+            )} */}
 
             <div className="likeCard">
               <LikeButton
