@@ -41,6 +41,11 @@
 .home .without {
   background: linear-gradient(to bottom, rgb(255, 255, 255) 0%, rgb(255, 255, 255) 70%, rgba(255, 255, 255, 0) 100%);
 }
+@media (max-width: 900px) {
+  .home .without {
+    background: linear-gradient(to bottom, rgb(255, 255, 255) 0%, rgb(255, 255, 255) 85%, rgba(255, 255, 255, 0) 100%);
+  }
+}
 .home {
   position: relative;
   overflow: hidden;
