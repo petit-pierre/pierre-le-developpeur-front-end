@@ -145,11 +145,6 @@ function Home() {
     };
   }, [dispatch]);
 
-  /*on consulte la largeure de la page au chargement afin de ne pas afficher le composant snow (les petales de cerisier) 
-  sur les basses resolutions (composant gourmand en ressources)*/
-
-  // const Lscreen = window.innerWidth;
-
   if (loading === false) {
     return (
       <div>

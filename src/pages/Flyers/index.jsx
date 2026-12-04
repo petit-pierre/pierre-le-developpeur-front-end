@@ -1,13 +1,12 @@
 import { useSelector } from "react-redux";
-import "./Flyers.css";
+import "./index.css";
 import Contact from "../../components/Contact";
 import { useNavigate } from "react-router-dom";
-import React, { useState } from "react";
+import { useState } from "react";
 import Masonry from "react-masonry-css";
+import Cross from "./cross.png";
 
 function Flyers() {
-  /*on recupere les valeurs du store redux pour le header*/
-
   const language = useSelector((state) => state.data.language);
   const contact = useSelector((state) => state.data.translations);
   const translations = useSelector((state) => state.data.translations);
@@ -15,8 +14,6 @@ function Flyers() {
   const likes = useSelector((state) => state.data.likes);
 
   const navigate = useNavigate();
-
-  /*les donnees (images des flyers) sont (pour l'heure) fixe donc on les declare en dur ci-dessous*/
 
   const images = [
     "https://pierre-le-developpeur.com/assets/flyers/fly00.jpg",
@@ -44,13 +41,11 @@ function Flyers() {
     "https://pierre-le-developpeur.com/assets/flyers/fly23.jpg",
   ];
 
-  /* on declare le flyer a afficher dans la modale au clique sur une image*/
-
   const [fly, setFly] = useState(
-    "https://pierre-le-developpeur.com/assets/flyers/fly01.jpg"
+    "https://pierre-le-developpeur.com/assets/flyers/fly01.jpg",
   );
 
-  /* nombre de collones selon la resolution pour masonery*/
+  const [modal, setModal] = useState(false);
 
   const breakpointColumnsObj = {
     default: 4,
@@ -58,8 +53,6 @@ function Flyers() {
     700: 2,
     500: 1,
   };
-
-  /*on verifie que les valeurs sont bien dans le store, dans le cas contraire on fait un refresh*/
 
   if (
     language !== null &&
@@ -71,18 +64,20 @@ function Flyers() {
     function startModal(image, evt) {
       evt.preventDefault();
       setFly(image);
-      document.querySelector(".modalContainer").classList.remove("hiddenModal");
+      setModal(true);
     }
     function closeModal(evt) {
       evt.preventDefault();
-      document.querySelector(".modalContainer").classList.add("hiddenModal");
+      setModal(false);
     }
     return (
       <div className="flyers">
-        <div className="modalContainer hiddenModal">
+        <div
+          className={modal ? "modalContainer" : "modalContainer hiddenModal"}
+        >
           <div className="flyModal">
             <img
-              src="https://pierre-le-developpeur.com/assets/cross.png"
+              src={Cross}
               alt="logo close"
               className="cross"
               onClick={(evt) => closeModal(evt)}

@@ -1,10 +1,10 @@
 import { useSelector } from "react-redux";
-import "./404.css";
-import Contact from "../../components/Contact";
 import { useNavigate } from "react-router-dom";
+import Contact from "../../components/Contact";
+import "./index.css";
+import Travolta from "./so-really.gif";
 
 function Error404() {
-  /*on recupere les valeurs du store redux pour le header*/
   const language = useSelector((state) => state.data.language);
   const contact = useSelector((state) => state.data.translations);
   const translations = useSelector((state) => state.data.translations);
@@ -12,8 +12,6 @@ function Error404() {
   const likes = useSelector((state) => state.data.likes);
 
   const navigate = useNavigate();
-
-  /*on verifie que les valeurs sont bien dans le store, dans le cas contraire on fait un refresh*/
 
   if (
     language !== null &&
@@ -30,11 +28,7 @@ function Error404() {
             : "404 Nobody's here !"}
         </h1>
         <div className="travoltaContainer">
-          <img
-            src="https://www.pierre-le-developpeur.com/assets/so-really.gif"
-            alt="meme travolta"
-            className="travolta"
-          ></img>
+          <img src={Travolta} alt="meme travolta" className="travolta"></img>
         </div>
 
         <Contact props={{ likeId: "65dc9d6a700bae9e300a79aa" }} />
