@@ -54,7 +54,7 @@
 }
 @media (max-width: 900px) {
   .cardField .toolCard {
-    width: 5%;
+    width: 5.5%;
   }
 }
 .cardField .cardResum {
@@ -72,7 +72,8 @@
 }
 @media (max-width: 900px) {
   .cardField .toolsCard {
-    width: 45%;
+    width: 43%;
+    line-height: 1px;
   }
 }
 .cardField .more {

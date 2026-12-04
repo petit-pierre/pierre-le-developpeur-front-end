@@ -15,10 +15,13 @@ import "aos/dist/aos.css";
 
 import { userSlice } from "../../Slices/userSlice";
 
+import { useCanRunSnow } from "../../hooks/useCanRunSnow";
+
 function Home() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const fond = useRef();
+  const showSnow = useCanRunSnow(45);
 
   const unsortedprojects = useSelector((state) => state.data.projects);
   const language = useSelector((state) => state.data.language);
@@ -145,18 +148,16 @@ function Home() {
   /*on consulte la largeure de la page au chargement afin de ne pas afficher le composant snow (les petales de cerisier) 
   sur les basses resolutions (composant gourmand en ressources)*/
 
-  const Lscreen = window.innerWidth;
+  // const Lscreen = window.innerWidth;
 
   if (loading === false) {
     return (
       <div>
         <div className="home body">
-          {Lscreen > 650 ? (
+          {showSnow && (
             <div className="petales">
               <Snow></Snow>
             </div>
-          ) : (
-            ""
           )}
           <div className="fadeIn"></div>
           <img
