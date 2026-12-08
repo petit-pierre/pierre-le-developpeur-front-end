@@ -149,7 +149,7 @@
   border-radius: 20px;
 }
 .projectPage .transition {
-  background: linear-gradient(0deg, #FFFFFF, rgba(255, 255, 255, 0));
+  background: linear-gradient(0deg, #ffffff, rgba(255, 255, 255, 0));
   position: absolute;
   z-index: 5;
   width: 100%;
@@ -366,4 +366,4 @@
   .projectPage .right {
     flex-direction: column;
   }
-}/*# sourceMappingURL=project.css.map */
+}/*# sourceMappingURL=index.css.map */

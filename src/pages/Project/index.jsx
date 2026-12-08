@@ -1,9 +1,9 @@
 import { useDispatch, useSelector } from "react-redux";
-import "./project.css";
+import "./index.css";
 import { useNavigate, useParams } from "react-router-dom";
 import Slider from "../../components/Slider";
 import Collapse from "../../components/Collapse";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import AreaForText from "../../components/AreaForText";
 import Contact from "../../components/Contact";
 import AOS from "aos";
@@ -22,8 +22,6 @@ function Project() {
   const translations = useSelector((state) => state.data.translations);
   const discuss = useSelector((state) => state.data.contactMenu);
 
-  /*on recupere le titre du projet*/
-
   let { title } = useParams();
 
   const [loading, setLoading] = useState(true);
@@ -39,21 +37,14 @@ function Project() {
       setLoading(false);
     } else {
       navigate("/Loader/" + title);
-      //window.location.href = "http://localhost:3001/Loader/Home";
     }
   }, []);
 
-  //const dispatch = useDispatch();
   let divCounter = true;
-
-  /*on demmare AOS, une librairie pour gerer des effets au scroll*/
 
   useEffect(() => {
     AOS.init();
   }, []);
-
-  /*on fait en sorte d'effacer du DOM les fleches du slider apres que l'utilisateur ai suffisemment scroller 
-    (et de les remmettre dans le cas contraire*/
 
   const [scrolling, setScrolling] = useState(false);
   const [scrollToTop, setScrollToTop] = useState(0);
@@ -99,13 +90,7 @@ function Project() {
     };
   }, [dispatch]);
 
-  /*on verifie que les valeurs sont bien dans le store, dans le cas contraire on fait un refresh*/
-
   if (loading === false) {
-    /*on creer un tableau pour tier les slides*/
-
-    /*on creer un tableau pour les tools du projet*/
-
     const tadaTools = [];
     for (let oneOfTools of tools) {
       for (let projectTool of project.tools) {
@@ -114,8 +99,6 @@ function Project() {
         }
       }
     }
-
-    /*on creer un tableau pour les skills du projet*/
 
     const tadaSkills = [];
     for (let oneOfSkills of skills) {
@@ -135,7 +118,6 @@ function Project() {
           ></img>
         </div>
         <span id="project"></span>
-
         <div
           className="slider"
           style={
@@ -178,9 +160,7 @@ function Project() {
               props={{
                 french: project.links[0].url + "\n" + project.links[2].url,
                 english: project.links[1].url + "\n" + project.links[3].url,
-
                 links: null,
-                //links: project.links,
                 edit: false,
                 style: "purpleAndWitheTextarea",
                 cofee: false,

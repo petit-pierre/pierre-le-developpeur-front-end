@@ -1,20 +1,25 @@
 import { useDispatch, useSelector } from "react-redux";
 import "./index.css";
 import { socket } from "../../socket";
+
 import Contact from "../../components/Contact";
 import Accueil from "../../components/Accueil";
 import Snow from "../../components/Snow";
 import DisplayProjects from "../../components/DisplayProjects";
 import Reco from "../../components/Reco";
+import Competences from "../../components/Competences";
+
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+
 import AOS from "aos";
 import "aos/dist/aos.css";
 
 import { userSlice } from "../../Slices/userSlice";
 
 import { useCanRunSnow } from "../../hooks/useCanRunSnow";
-import Competences from "../../components/Competences";
+
+import Fond from "./fond_accueil.jpg";
 
 function Home() {
   const dispatch = useDispatch();
@@ -92,12 +97,7 @@ function Home() {
             </div>
           )}
           <div className="fadeIn"></div>
-          <img
-            src="https://pierre-le-developpeur.com/assets/fond_accueil.jpg"
-            alt="fond"
-            className="fond"
-            ref={fond}
-          />
+          <img src={Fond} alt="fond" className="fond" ref={fond} />
           <div className="without">
             <span id="accueil"></span>
             <Accueil></Accueil>
