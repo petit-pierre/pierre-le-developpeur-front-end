@@ -1,0 +1,166 @@
+.competences {
+  width: 100dvw;
+  margin-top: 100px;
+}
+.competences .contentSkills {
+  width: 80%;
+}
+@media (max-width: 900px) {
+  .competences .contentSkills {
+    width: 100%;
+  }
+}
+.competences .contentSkills {
+  margin: auto;
+  position: relative;
+  z-index: 4;
+  display: flex;
+  justify-content: center;
+}
+@media (max-width: 649px) {
+  .competences .contentSkills {
+    flex-direction: column;
+  }
+}
+.competences .contentSkills .mise-en-page {
+  display: flex;
+  flex-direction: row-reverse;
+}
+.competences .contentSkills .textareafield {
+  width: 90%;
+}
+@media (max-width: 649px) {
+  .competences .contentSkills .textareafield {
+    margin: auto;
+    width: 90%;
+  }
+}
+.competences .contentSkills .textareafield .title {
+  height: 5dvh;
+  min-height: 30px;
+  height: 5dvh;
+  margin: auto;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  padding: 0;
+}
+.competences .contentSkills .fullResum {
+  min-height: 25vh;
+  margin: 0;
+}
+.competences .contentSkills .softSkills {
+  display: flex;
+  flex-direction: column;
+}
+.competences .contentSkills .collapseContent {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 20px;
+}
+@media (max-width: 650px) {
+  .competences {
+    width: 100%;
+  }
+}
+.competences .background {
+  position: absolute;
+  top: 0;
+  z-index: -1;
+}
+.competences .pictureJap img {
+  z-index: 2;
+}
+.competences #competences {
+  position: absolute;
+  top: -20dvh;
+}
+@media (max-width: 900px) {
+  .competences #competences {
+    top: -30dvh;
+  }
+}
+.competences .tools {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  justify-content: center;
+  margin-top: 80px;
+}
+@media (max-width: 650px) {
+  .competences .tools {
+    flex-direction: column;
+  }
+}
+.competences .tools {
+  height: -moz-fit-content;
+  height: fit-content;
+}
+.competences .collapse {
+  width: 30%;
+  padding-left: 1dvw;
+  position: relative;
+  z-index: 4;
+}
+@media (max-width: 650px) {
+  .competences .collapse {
+    width: 90%;
+    margin: auto;
+  }
+}
+@media (min-width: 650px) {
+  .competences .collapse .collapseContent:hover .likeContainer {
+    right: -20px;
+    transition: 1000ms;
+  }
+}
+@media (max-width: 649px) {
+  .competences .collapse .collapseContent .likeContainer {
+    transition: 1000ms;
+  }
+}
+.competences .collapse .collapseContent .toolTitle {
+  margin: auto;
+}
+.competences .skills {
+  margin: auto;
+}
+.competences .logoAndTitle {
+  display: flex;
+  flex-direction: row;
+}
+.competences .logoAndTitle .logo {
+  align-items: center;
+}
+.competences .collapseContent {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+.competences {
+  position: relative;
+}
+.competences .finalText {
+  font-weight: 400;
+  text-align: center;
+}
+.competences .logoAndTitle {
+  min-width: 15%;
+  font-weight: 700;
+}
+.competences .textCompetences {
+  width: 85%;
+  font-weight: 400;
+}
+@media (max-width: 900px) {
+  .competences .textCompetences {
+    width: 70%;
+  }
+}
+@media (min-width: 900px) {
+  .competences .textCompetences {
+    height: 4vh;
+  }
+}/*# sourceMappingURL=index.css.map */

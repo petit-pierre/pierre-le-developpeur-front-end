@@ -7,6 +7,11 @@
   flex-wrap: wrap;
   position: relative;
   width: 100%;
+  .background {
+    position: absolute;
+    top: 0;
+    z-index: -1;
+  }
   @media (min-width: 1600px) {
     margin-top: 5vw;
     padding-top: 10vw;

@@ -1,0 +1,45 @@
+.reco {
+  z-index: 2;
+  margin-top: -20px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100dvw;
+  overflow: hidden;
+  &:hover {
+    .likeContainer {
+      right: -20px;
+      transition: 1000ms;
+    }
+  }
+  .recoAnchor {
+    position: absolute;
+    top: -20dvh;
+  }
+  @media (min-width: 900px) {
+    height: 98vh;
+  }
+  @media (max-width: 900px) {
+    padding-top: 30px;
+  }
+  @media (max-width: 650px) {
+    flex-direction: column-reverse;
+    .recoTxt {
+      width: 100%;
+    }
+    .buttonAndBackground {
+      margin-bottom: 20px;
+    }
+  }
+  .recoTxt {
+    width: 60%;
+    margin: auto;
+    @media (max-width: 900px) {
+      width: 90%;
+    }
+  }
+  .likeContainer {
+    bottom: 25px;
+    opacity: 0.6;
+  }
+}

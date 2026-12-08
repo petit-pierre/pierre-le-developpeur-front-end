@@ -8,6 +8,11 @@
   position: relative;
   width: 100%;
 }
+.projets .background {
+  position: absolute;
+  top: 0;
+  z-index: -1;
+}
 @media (min-width: 1600px) {
   .projets {
     margin-top: 5vw;
