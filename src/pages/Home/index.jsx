@@ -1,13 +1,13 @@
 import { useDispatch, useSelector } from "react-redux";
-import "./home.css";
+import "./index.css";
 import { socket } from "../../socket";
 import LikeButton from "../../components/LikeButton";
 import Contact from "../../components/Contact";
 import Collapse from "../../components/Collapse";
-import Cards from "../../components/Cards";
 import AreaForText from "../../components/AreaForText";
 import Accueil from "../../components/Accueil";
 import Snow from "../../components/Snow";
+import DisplayProjects from "../../components/DisplayProjects";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AOS from "aos";
@@ -23,28 +23,14 @@ function Home() {
   const fond = useRef();
   const showSnow = useCanRunSnow(45);
 
-  const unsortedprojects = useSelector((state) => state.data.projects);
   const language = useSelector((state) => state.data.language);
+  const projects = useSelector((state) => state.data.projects);
   const skills = useSelector((state) => state.data.skills);
   const likes = useSelector((state) => state.data.likes);
   const tools = useSelector((state) => state.data.tools);
   const translations = useSelector((state) => state.data.translations);
 
-  let projects = structuredClone(unsortedprojects);
-  projects.sort(function (a, b) {
-    if (a.date > b.date) return -1;
-    if (a.date < b.date) return 1;
-    return 0;
-  });
-  let newTab = [];
-  for (let proj of projects) {
-    if (proj.best === true) {
-      newTab.push(proj);
-    }
-  }
-
   const [loading, setLoading] = useState(true);
-  const [sortedProjects, setSortedProjects] = useState(newTab);
 
   useEffect(() => {
     if (
@@ -78,57 +64,10 @@ function Home() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  function projectChoice() {
-    setSortedProjects([]);
-    newTab = [];
-    for (let proj of projects) {
-      if (
-        proj.best === true &&
-        document.querySelector(".topProject").checked === true
-      ) {
-        newTab.push(proj);
-      }
-
-      if (
-        proj.category === "Front-end" &&
-        document.querySelector(".frontEnd").checked === true
-      ) {
-        newTab.push(proj);
-      }
-
-      if (
-        proj.category === "Full stack" &&
-        document.querySelector(".fullStack").checked === true
-      ) {
-        newTab.push(proj);
-      }
-
-      if (
-        proj.category === "Design" &&
-        document.querySelector(".design").checked === true
-      ) {
-        newTab.push(proj);
-      }
-
-      if (
-        proj.category === "C.M.S" &&
-        document.querySelector(".cms").checked === true
-      ) {
-        newTab.push(proj);
-      }
-
-      if (document.querySelector(".Tous").checked === true) {
-        newTab.push(proj);
-      }
-    }
-    setSortedProjects(newTab);
-  }
-
   /* Mise à jour des likes à la réception d'un signal socket.io */
 
   useEffect(() => {
     socket.on("receive_message", (data) => {
-      console.log("Mise à jour temps réel reçue pour le like :", data);
       dispatch(
         userSlice.actions.updateLike({
           id: data.id,
@@ -189,7 +128,6 @@ function Home() {
               ></LikeButton>
             </div>
           </div>
-          <div className="gradient"></div>
           <div className="competences">
             <span id="competences"></span>
             <div className="contentSkills">
@@ -351,80 +289,8 @@ function Home() {
             </div>
           </div>
 
-          <div className="projets" id="projets">
-            <form className="projectChoice">
-              <div className="background"></div>
-              <input
-                type="radio"
-                id="topProject"
-                name="projectChoice"
-                value="topProject"
-                defaultChecked
-                className={
-                  language === "FR"
-                    ? "topProject topProjectfr choice"
-                    : "topProject topProjecteng choice"
-                }
-                onChange={(evt) => projectChoice(evt)}
-              ></input>
+          <DisplayProjects loading={loading} />
 
-              <input
-                type="radio"
-                id="frontEnd"
-                name="projectChoice"
-                value="frontEnd"
-                className="frontEnd choice"
-                onChange={(evt) => projectChoice(evt)}
-              ></input>
-
-              <input
-                type="radio"
-                id="design"
-                name="projectChoice"
-                value="design"
-                className="design choice"
-                onChange={(evt) => projectChoice(evt)}
-              ></input>
-
-              <input
-                type="radio"
-                id="fullStack"
-                name="projectChoice"
-                value="fullStack"
-                className="fullStack choice"
-                onChange={(evt) => projectChoice(evt)}
-              ></input>
-
-              <input
-                type="radio"
-                id="cms"
-                name="projectChoice"
-                value="cms"
-                className="cms choice"
-                onChange={(evt) => projectChoice(evt)}
-              ></input>
-
-              <input
-                type="radio"
-                id="Tous"
-                name="projectChoice"
-                value="Tous"
-                className={
-                  language === "FR"
-                    ? "Tous Tousfr choice"
-                    : "Tous Touseng choice"
-                }
-                onChange={(evt) => projectChoice(evt)}
-              ></input>
-            </form>
-            {loading === false
-              ? sortedProjects.map((project) => (
-                  <div key={project._id}>
-                    <Cards project={project}></Cards>
-                  </div>
-                ))
-              : ""}
-          </div>
           <Contact props={{ likeId: "65dc9d6a700bae9e300a79aa" }} />
         </div>
       </div>
