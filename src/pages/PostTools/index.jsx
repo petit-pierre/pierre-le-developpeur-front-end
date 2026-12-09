@@ -1,176 +1,202 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
   setLikeThunk,
   setToolThunk,
   putToolThunk,
+  deletePictureThunk,
 } from "../../thunkActionsCreator";
-import PicsUpload from "../../components/PicsUpload";
+
+const CATEGORIES = ["Design", "Front-end", "Back-end"];
 
 function PostTools() {
-  let currentTool = "newOne";
-  let { ToolId } = useParams();
+  const { ToolId } = useParams();
+  const isNew = ToolId === "newOne";
+
   const tools = useSelector((state) => state.data.tools);
-  if (ToolId !== "newOne") {
-    currentTool = tools.find((sk) => sk._id === ToolId);
-  }
   const token = useSelector((state) => state.data.token);
+  const currentTool = isNew ? null : tools.find((tl) => tl._id === ToolId);
+
+  const titleRef = useRef();
+  const linkRef = useRef();
+
+  const [selectedCategory, setSelectedCategory] = useState(
+    currentTool?.categorie || "",
+  );
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const dispatch = useDispatch();
-
-  const Title = useRef();
-  const link = useRef();
-  const categories = [
-    { name: "Design" },
-    { name: "Front-end" },
-    { name: "Back-end" },
-  ];
-
   const navigate = useNavigate();
 
-  const now = useRef(new Date());
+  // Synchronise la catégorie si le store Redux charge après le montage
+  useEffect(() => {
+    if (currentTool?.categorie) {
+      setSelectedCategory(currentTool.categorie);
+    }
+  }, [currentTool]);
 
-  const [close, setClose] = useState(false);
-
-  const titl = now.current + "";
-  const titlee = titl
-    .split(" ")
-    .join("")
-    .substring(0, 20)
-    .split(":")
-    .join("")
-    .toLowerCase();
-  const title = titlee + "tool.png";
-  let password = localStorage.getItem("password");
+  // Génère et nettoie l'aperçu local quand un fichier est choisi
+  useEffect(() => {
+    if (!file) {
+      setPreview(null);
+      return;
+    }
+    const objectUrl = URL.createObjectURL(file);
+    setPreview(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
 
   if (token === null) {
     return <Navigate to="../404/" replace={true} />;
   }
 
-  let pic;
-  if (currentTool === "newOne") {
-    pic = "https://pierre-le-developpeur.com/assets/images/" + title;
-  } else {
-    pic = currentTool.picture_url;
-  }
-
-  function saveTool(evt) {
+  async function saveTool(evt) {
     evt.preventDefault();
-    const Categories = document.querySelectorAll(".categorie");
-    let selectedCategory = "";
-    for (let cat of Categories) {
-      if (cat.checked === true) {
-        selectedCategory = cat.value;
-      }
+
+    if (
+      !titleRef.current.value.trim() ||
+      !selectedCategory ||
+      (isNew && !file)
+    ) {
+      alert("Champs incomplets (titre, catégorie et image requis).");
+      return;
     }
 
-    if (Title.current.value && selectedCategory !== "") {
+    setIsSubmitting(true);
+
+    try {
+      let pictureUrl = currentTool?.picture_url || "";
+      let pictureId = currentTool?.picture_id || "";
+
+      // 1. Upload de la nouvelle image si un fichier a été sélectionné
+      if (file) {
+        const formData = new FormData();
+        formData.append("image", file);
+
+        const uploadRes = await fetch(
+          "https://api.pierre-le-developpeur.com/api/pictures",
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            body: formData,
+          },
+        );
+
+        if (!uploadRes.ok) {
+          throw new Error(`Erreur upload image : ${uploadRes.status}`);
+        }
+
+        const data = await uploadRes.json();
+        pictureUrl = data.imageUrl;
+        pictureId = data._id;
+
+        // Si on modifie un outil existant, on supprime l'ancienne image
+        if (
+          !isNew &&
+          currentTool?.picture_id &&
+          /^[0-9a-fA-F]{24}$/.test(currentTool.picture_id)
+        ) {
+          await dispatch(deletePictureThunk(currentTool.picture_id, token));
+        }
+      }
+
       const tool = {
-        title: Title.current.value,
+        title: titleRef.current.value,
         categorie: selectedCategory,
-        picture_url: pic,
-        picture_id: title,
-        links: link.current.value,
+        picture_url: pictureUrl,
+        picture_id: pictureId,
+        links: linkRef.current.value || "none",
       };
-      const likeSubmit = async () => {
+
+      // 2. Création des likes puis sauvegarde de l'outil (hydratation directe du store via les thunks)
+      if (isNew) {
         const likes = {
           title: tool.title,
           likes: 0,
         };
         const setLikesResult = await dispatch(setLikeThunk(likes, token));
+        if (!setLikesResult) throw new Error("Erreur création likes");
         tool.likes_id = setLikesResult._id;
-      };
 
-      const finalSubmit = async () => {
-        if (currentTool === "newOne") {
-          likeSubmit(tool);
-          await setTimeout(() => {
-            const setToolResult = dispatch(setToolThunk(tool, token));
-          }, 500);
-        } else {
-          await setTimeout(() => {
-            const setToolResult = dispatch(putToolThunk(tool, token, ToolId));
-          }, 500);
-        }
-      };
-      //console.log(currentTool);
-      finalSubmit();
+        const toolResult = await dispatch(setToolThunk(tool, token));
+        if (!toolResult) throw new Error("Erreur création tool");
+      } else {
+        const toolResult = await dispatch(putToolThunk(tool, token, ToolId));
+        if (!toolResult) throw new Error("Erreur modification tool");
+      }
 
       navigate("/User");
-    } else {
-      alert("champs incomplets");
+    } catch (error) {
+      console.error("Erreur lors de l'enregistrement :", error);
+      alert("Une erreur est survenue lors de l'enregistrement.");
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
-  function cancelTool() {
-    setClose(true);
-    setTimeout(() => {
-      navigate("/User");
-    }, 1000);
+  function cancelTool(evt) {
+    evt.preventDefault();
+    navigate("/User");
   }
+
+  const displayedImage = preview || currentTool?.picture_url;
+
   return (
-    <div style={{ "margin-top": "20dvh" }}>
+    <div style={{ marginTop: "20dvh" }} className="postTools">
       <p>title :</p>
-      <input type="text" ref={Title} defaultValue={currentTool.title}></input>
+      <input
+        type="text"
+        ref={titleRef}
+        defaultValue={currentTool?.title || ""}
+      />
+
       <p>categorie :</p>
-      {categories.map((cat) => (
-        <div>
+      {CATEGORIES.map((cat) => (
+        <div key={cat}>
           <input
+            id={`cat-${cat}`}
             className="categorie"
             type="radio"
             name="categorie"
-            value={cat.name}
-            defaultChecked={currentTool.categorie === cat.name ? "true" : null}
+            value={cat}
+            checked={selectedCategory === cat}
+            onChange={(e) => setSelectedCategory(e.target.value)}
           />
-          <label htmlFor="React">{cat.name}</label>
+          <label htmlFor={`cat-${cat}`}>{cat}</label>
         </div>
       ))}
+
       <p>link to certificate (optional) :</p>
       <input
         type="text"
-        ref={link}
-        defaultValue={
-          currentTool === null ||
-          currentTool === undefined ||
-          currentTool === "newOne"
-            ? "none"
-            : currentTool.links
-        }
-      ></input>
-      <p>picture :</p>
+        ref={linkRef}
+        defaultValue={currentTool?.links || "none"}
+      />
 
-      <p></p>
-      {currentTool === null ||
-      currentTool === undefined ||
-      currentTool === "newOne" ? (
-        <div>
-          <PicsUpload props={{ name: title, type: "image/png" }}></PicsUpload>
-          {close === true ? (
-            <iframe
-              style={{ display: "none" }}
-              width={0}
-              height={0}
-              frameBorder="0"
-              src={
-                "https://pierre-le-developpeur.com/justdelete.php?type=image/png&title=" +
-                title +
-                "&password=" +
-                password
-              }
-              title="delete picture"
-            ></iframe>
-          ) : (
-            ""
-          )}
-        </div>
-      ) : (
-        <img src={currentTool.picture_url} alt="logo"></img>
-      )}
+      <p>picture :</p>
+      <input
+        type="file"
+        accept="image/png, image/jpeg, image/webp"
+        onChange={(e) => setFile(e.target.files[0] || null)}
+      />
+
+      {displayedImage && <img src={displayedImage} alt="logo" />}
+
       <div>
-        <button onClick={(evt) => saveTool(evt, currentTool)}>Save</button>
-        <button onClick={(evt) => cancelTool(evt)}>Cancel</button>
+        <button onClick={saveTool} disabled={isSubmitting}>
+          {isSubmitting ? "Saving..." : "Save"}
+        </button>
+        <button onClick={cancelTool} disabled={isSubmitting}>
+          Cancel
+        </button>
       </div>
     </div>
   );
 }
+
 export default PostTools;

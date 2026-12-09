@@ -1,74 +1,76 @@
+import { useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { deleteLikesThunk, deleteSkillThunk } from "../../thunkActionsCreator";
-import { useState } from "react";
+import {
+  deleteLikesThunk,
+  deletePictureThunk,
+  deleteSkillThunk,
+} from "../../thunkActionsCreator";
 
 function DeleteSkill() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  let { skillId } = useParams();
+  const { skillId } = useParams();
 
   const skills = useSelector((state) => state.data.skills);
-  const skill = skills.find((skill) => skill._id === skillId);
   const token = useSelector((state) => state.data.token);
+  const skill = skills.find((s) => s._id === skillId);
 
-  const [close, setClose] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   if (token === null) {
     return <Navigate to="../404/" replace={true} />;
   }
 
-  let password = localStorage.getItem("password");
+  // Évite un crash si la skill vient d'être retirée du store ou si l'URL est invalide
+  if (!skill) {
+    return <Navigate to="/User" replace={true} />;
+  }
 
   function goBack() {
     navigate("/User");
   }
 
-  function deleteSkill() {
-    setClose(true);
-    const deleteLike = async () => {
-      const likeId = skill.likes_id;
-      const deleteLikeResult = await dispatch(deleteLikesThunk(likeId, token));
-    };
-    deleteLike();
+  async function deleteSkill() {
+    setIsDeleting(true);
 
-    const skillId = skill._id;
-    const deleteSkill = async () => {
-      const deleteSkillResult = await dispatch(
-        deleteSkillThunk(skillId, token)
-      );
-    };
-    setTimeout(() => {
-      deleteSkill();
+    const { _id, likes_id, picture_id } = skill;
+
+    try {
+      // 1. Supprime l'image côté API si picture_id est bien un _id MongoDB
+      if (picture_id && /^[0-9a-fA-F]{24}$/.test(picture_id)) {
+        await dispatch(deletePictureThunk(picture_id, token));
+      }
+
+      // 2. Supprime le compteur de likes associé
+      if (likes_id) {
+        await dispatch(deleteLikesThunk(likes_id, token));
+      }
+
+      // 3. Supprime la skill (et la retire immédiatement du store via removeSkill)
+      const deleteSkillResult = await dispatch(deleteSkillThunk(_id, token));
+      if (!deleteSkillResult) {
+        throw new Error("Erreur lors de la suppression de la skill");
+      }
+
       navigate("/User");
-    }, 1000);
+    } catch (error) {
+      console.error("Erreur lors de la suppression :", error);
+      alert("Une erreur est survenue lors de la suppression.");
+      setIsDeleting(false);
+    }
   }
+
   return (
-    <div style={{ "margin-top": "20dvh", textAlign: "center" }}>
-      {close === true ? (
-        <iframe
-          style={{ display: "none" }}
-          width={0}
-          height={0}
-          frameBorder="0"
-          src={
-            "https://pierre-le-developpeur.com/justdelete.php?type=image/png&title=" +
-            skill.picture_url.substring(48) +
-            "&password=" +
-            password
-          }
-          title="delete picture"
-        ></iframe>
-      ) : (
-        <div>
-          <h1>Oh non !!!!!!</h1>
-          <p>
-            Confirmez vous la suppression de ce skill : {skill.french_title} ?
-          </p>
-          <button onClick={deleteSkill}>OUI</button>
-          <button onClick={goBack}>NON</button>
-        </div>
-      )}
+    <div style={{ marginTop: "20dvh", textAlign: "center" }}>
+      <h1>Oh non !!!!!!</h1>
+      <p>Confirmez-vous la suppression de ce skill : {skill.french_title} ?</p>
+      <button onClick={deleteSkill} disabled={isDeleting}>
+        {isDeleting ? "Suppression..." : "OUI"}
+      </button>
+      <button onClick={goBack} disabled={isDeleting}>
+        NON
+      </button>
     </div>
   );
 }

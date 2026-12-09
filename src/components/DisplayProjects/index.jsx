@@ -31,7 +31,9 @@ export default function DisplayProjects({ loading }) {
   const [category, setCategory] = useState("best");
 
   const revProjects = useSelector((state) => state.data.projects);
-  const projects = [...revProjects].reverse();
+  const projects = [...revProjects].sort(
+    (a, b) => new Date(b.date || 0) - new Date(a.date || 0),
+  );
   const language = useSelector((state) => state.data.language);
 
   return (
