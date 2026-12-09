@@ -2,7 +2,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { putTranslationThunk } from "../../thunkActionsCreator";
-import "./updateTranslation.css";
+import "./index.css";
 
 function UpdateInfo() {
   const french_placeholder_mail = useRef();
@@ -30,9 +30,13 @@ function UpdateInfo() {
   const translations = Object.assign(reduxTranslation);
 
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const [reco, setReco] = useState([]);
   const [truc, setTruc] = useState(0);
+  const [cvFrFile, setCvFrFile] = useState(null);
+  const [cvEngFile, setCvEngFile] = useState(null);
+  const [uploading, setUploading] = useState({ fr: false, eng: false });
 
   useEffect(() => {
     setReco(reco.concat(reduxTranslation.recommendation));
@@ -40,19 +44,49 @@ function UpdateInfo() {
 
   const title = "cv_aubree_pierre_fr.pdf";
   const titleEng = "cv_aubree_pierre_eng.pdf";
-  const password = localStorage.getItem("password");
 
   function undo(evt) {
     evt.preventDefault();
     navigate("/User");
   }
-  const dispatch = useDispatch();
 
   if (token === null) {
     return <Navigate to="../404/" replace={true} />;
   }
 
-  //let reco = reduxTranslation.recommendation;
+  async function handleCvUpload(evt, file, fileName, langKey) {
+    evt.preventDefault();
+    if (!file) return;
+
+    setUploading((prev) => ({ ...prev, [langKey]: true }));
+
+    try {
+      const formData = new FormData();
+      formData.append("image", file, fileName);
+
+      const res = await fetch(
+        "https://api.pierre-le-developpeur.com/api/pictures",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          body: formData,
+        },
+      );
+
+      if (!res.ok) {
+        throw new Error(`Erreur HTTP : ${res.status}`);
+      }
+
+      alert(`CV (${langKey.toUpperCase()}) mis à jour avec succès !`);
+    } catch (error) {
+      console.error("Erreur lors de l'envoi du CV :", error);
+      alert("Erreur lors de la mise à jour du CV.");
+    } finally {
+      setUploading((prev) => ({ ...prev, [langKey]: false }));
+    }
+  }
 
   function addReco(evt) {
     evt.preventDefault();
@@ -85,9 +119,7 @@ function UpdateInfo() {
     evt.preventDefault();
 
     const Submit = async () => {
-      const putTranslationResult = dispatch(
-        putTranslationThunk(translation, token)
-      );
+      dispatch(putTranslationThunk(translation, token));
     };
 
     const translation = {
@@ -99,7 +131,7 @@ function UpdateInfo() {
         error_mail: english_error_mail.current.value,
         error_content: english_error_content.current.value,
         succes: english_succes.current.value,
-        cv: "https://www.pierre-le-developpeur.com/assets/images/cv_aubree_pierre_eng.pdf",
+        cv: `https://api.pierre-le-developpeur.com/images/${titleEng}`,
       },
       french: {
         placeholder_mail: french_placeholder_mail.current.value,
@@ -109,13 +141,12 @@ function UpdateInfo() {
         error_mail: french_error_mail.current.value,
         error_content: french_error_content.current.value,
         succes: french_succes.current.value,
-        cv: "https://www.pierre-le-developpeur.com/assets/images/cv_aubree_pierre_fr.pdf",
+        cv: `https://api.pierre-le-developpeur.com/images/${title}`,
       },
       recommendation: reco,
     };
 
     Submit();
-
     navigate("/User");
   }
 
@@ -123,59 +154,60 @@ function UpdateInfo() {
     <main className="putContent">
       <div>
         <h1>Info</h1>
-        <fieldset>
+        <fieldset className="skills">
           <p>Skills in french :</p>
+          <p>Skills in english :</p>
           <textarea
             type="text"
             defaultValue={translations.french.skills}
             ref={french_skills}
           ></textarea>
-          <p>Skills in english :</p>
           <textarea
             type="text"
             defaultValue={translations.english.skills}
             ref={english_skills}
           ></textarea>
         </fieldset>
+
         <fieldset className="cv">
           <div>
             <p>CV in french :</p>
             <iframe
-              src={
-                "https://pierre-le-developpeur.com/displaypic.html?type=application/pdf&title=" +
-                title +
-                "&picture=https://pierre-le-developpeur.com/assets/images/" +
-                title +
-                "&password=" +
-                password
-              }
-              width="600px"
-              height="700px"
-              frameBorder="0"
-              title="Upload"
-              className="iframe"
-            ></iframe>
+              src={`https://api.pierre-le-developpeur.com/images/${title}`}
+            />
+            <input
+              type="file"
+              accept="application/pdf"
+              onChange={(e) => setCvFrFile(e.target.files[0])}
+            />
+            <button
+              onClick={(evt) => handleCvUpload(evt, cvFrFile, title, "fr")}
+              disabled={!cvFrFile || uploading.fr}
+            >
+              {uploading.fr ? "Envoi en cours..." : "Mettre à jour le CV FR"}
+            </button>
           </div>
+
           <div>
             <p>CV in english :</p>
             <iframe
-              src={
-                "https://pierre-le-developpeur.com/displaypic.html?type=application/pdf&title=" +
-                titleEng +
-                "&picture=https://pierre-le-developpeur.com/assets/images/" +
-                titleEng +
-                "&password=" +
-                password
-              }
-              width="600px"
-              height="700px"
-              frameBorder="0"
-              title="Upload"
-              className="iframe"
-            ></iframe>
+              src={`https://api.pierre-le-developpeur.com/images/${titleEng}`}
+            />
+            <input
+              type="file"
+              accept="application/pdf"
+              onChange={(e) => setCvEngFile(e.target.files[0])}
+            />
+            <button
+              onClick={(evt) => handleCvUpload(evt, cvEngFile, titleEng, "eng")}
+              disabled={!cvEngFile || uploading.eng}
+            >
+              {uploading.eng ? "Envoi en cours..." : "Mettre à jour le CV EN"}
+            </button>
           </div>
         </fieldset>
-        <fieldset>
+
+        <fieldset className="updateInfos">
           <p>Contact in french :</p>
           <textarea
             type="text"
@@ -199,7 +231,6 @@ function UpdateInfo() {
             defaultValue={translations.english.placeholder_mail}
             type="text"
           ></textarea>
-
           <p>Button in french :</p>
           <textarea
             type="text"
@@ -249,9 +280,10 @@ function UpdateInfo() {
             ref={english_succes}
           ></textarea>
         </fieldset>
+
         <fieldset className="recoPlace">
-          {reco.map((thisReco) => (
-            <fieldset className="reco">
+          {reco.map((thisReco, index) => (
+            <fieldset className="updateReco" key={index}>
               <p>Recommendation in french :</p>
               <p>{thisReco.contentfr}</p>
               <p>Recommendation in english :</p>
@@ -260,13 +292,13 @@ function UpdateInfo() {
               <p>{thisReco.author}</p>
               <p>Link :</p>
               <p>{thisReco.link}</p>
-              <br></br>
+              <br />
               <button onClick={(evt) => deleteReco(evt, thisReco)}>
                 Delete
               </button>
             </fieldset>
           ))}
-          <fieldset className="reco">
+          <fieldset className="updateReco">
             <p>Recommendation in french :</p>
             <textarea type="text" ref={french_recommendation}></textarea>
             <p>Recommendation in english :</p>
@@ -275,7 +307,7 @@ function UpdateInfo() {
             <textarea type="text" ref={french_author}></textarea>
             <p>Link :</p>
             <textarea type="text" ref={french_link}></textarea>
-            <br></br>
+            <br />
             <button onClick={(evt) => addReco(evt)}>Add</button>
           </fieldset>
         </fieldset>

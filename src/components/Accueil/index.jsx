@@ -34,7 +34,7 @@ function Accueil() {
               {language === "FR" ? (
                 <a
                   className="cv"
-                  href="https://www.pierre-le-developpeur.com/assets/images/cv_aubree_pierre_fr.pdf"
+                  href="https://api.pierre-le-developpeur.com/images/cv_aubree_pierre_fr.pdf"
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -43,7 +43,7 @@ function Accueil() {
               ) : (
                 <a
                   className="cv"
-                  href="https://www.pierre-le-developpeur.com/assets/images/cv_aubree_pierre_eng.pdf"
+                  href="https://api.pierre-le-developpeur.com/images/cv_aubree_pierre_eng.pdf"
                   target="_blank"
                   rel="noreferrer"
                 >

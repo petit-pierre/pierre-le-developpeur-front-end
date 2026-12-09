@@ -1,0 +1,18 @@
+.mainDashboard {
+  display: flex;
+  flex-direction: column;
+  .dashboard {
+    margin-top: 12dvh;
+    text-align: center;
+  }
+  h3 {
+    text-align: center;
+  }
+  fieldset,
+  .refresh {
+    // border-radius: 10px;
+    box-sizing: border-box;
+    width: 95%;
+    margin: auto;
+  }
+}

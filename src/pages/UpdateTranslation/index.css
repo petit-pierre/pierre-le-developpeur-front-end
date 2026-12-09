@@ -1,0 +1,45 @@
+.putContent h1 {
+  text-align: center;
+}
+.putContent {
+  margin-top: 20vh;
+}
+.putContent .cv {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+}
+.putContent .cv > div {
+  width: 50%;
+}
+.putContent .cv iframe {
+  width: 100%;
+  aspect-ratio: 1/1.6;
+  border: none;
+  box-sizing: border-box;
+}
+.putContent .recoPlace .updateReco {
+  width: 45%;
+  height: inherit;
+  margin: 0;
+}
+.putContent .recoPlace {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: row;
+  justify-content: space-around;
+}
+.putContent .skills,
+.putContent .updateInfos {
+  display: flex;
+  flex-wrap: wrap;
+}
+.putContent .skills p,
+.putContent .skills textarea,
+.putContent .updateInfos p,
+.putContent .updateInfos textarea {
+  box-sizing: border-box;
+  width: 50%;
+  resize: none;
+  field-sizing: content;
+}/*# sourceMappingURL=index.css.map */

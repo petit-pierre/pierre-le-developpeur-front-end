@@ -1,0 +1,43 @@
+.putContent {
+  h1 {
+    text-align: center;
+  }
+  margin-top: 20vh;
+  .cv {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    > div {
+      width: 50%;
+    }
+    iframe {
+      width: 100%;
+      aspect-ratio: 1 / 1.6;
+      border: none;
+      box-sizing: border-box;
+    }
+  }
+  .recoPlace {
+    .updateReco {
+      width: 45%;
+      height: inherit;
+      margin: 0;
+    }
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: row;
+    justify-content: space-around;
+  }
+  .skills,
+  .updateInfos {
+    display: flex;
+    flex-wrap: wrap;
+    p,
+    textarea {
+      box-sizing: border-box;
+      width: 50%;
+      resize: none;
+      field-sizing: content;
+    }
+  }
+}
