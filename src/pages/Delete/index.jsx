@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -5,103 +6,101 @@ import {
   deletePictureThunk,
   deleteProjectThunk,
 } from "../../thunkActionsCreator";
-import { useState } from "react";
+
+const OBJECT_ID_REGEX = /^[0-9a-fA-F]{24}$/;
 
 function DeleteProject() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { id } = useParams();
-  const [close, setClose] = useState(false);
-  const projectId = id;
+
   const projects = useSelector((state) => state.data.projects);
-  const project = projects.find((projects) => projects._id === projectId);
   const token = useSelector((state) => state.data.token);
-  let password = localStorage.getItem("password");
-  //const translationId = project.translation;
+  const project = projects.find((proj) => proj._id === id);
+
+  const [isDeleting, setIsDeleting] = useState(false);
 
   if (token === null) {
-    return <Navigate to="/404/" replace={true} />;
+    return <Navigate to="../404/" replace={true} />;
+  }
+
+  // Évite un crash si le projet vient d'être retiré du store ou si l'URL est invalide
+  if (!project) {
+    return <Navigate to="/User" replace={true} />;
   }
 
   function goBack() {
     navigate("/User");
   }
-  let picsToDellette = [];
-  for (let slid of project.sliders) {
-    if (
-      slid.picture.includes("https://pierre-le-developpeur.com/assets/images/")
-    ) {
-      picsToDellette.push(slid);
-    }
-  }
-  for (let slid of project.details) {
-    if (
-      slid.picture.includes("https://pierre-le-developpeur.com/assets/images/")
-    ) {
-      picsToDellette.push(slid);
-    }
-  }
-  function deleteProject() {
-    setClose(true);
 
-    setTimeout(() => {
-      const deleteLike = async () => {
-        const likeId = project.likes_id;
-        const deleteLikeResult = await dispatch(
-          deleteLikesThunk(likeId, token)
-        );
-      };
-      deleteLike();
-      const deleteSliderLike = async () => {
-        const likeId = project.slider_likes_id;
-        const deleteLikeResult = await dispatch(
-          deleteLikesThunk(likeId, token)
-        );
-      };
-      deleteSliderLike();
-      const deleteContentLike = async () => {
-        const likeId = project.content_likes_id;
-        const deleteLikeResult = await dispatch(
-          deleteLikesThunk(likeId, token)
-        );
-      };
-      deleteContentLike();
+  async function deleteProject() {
+    setIsDeleting(true);
 
-      const projectId = project._id;
-      const deleteProject = async () => {
-        const deleteProjectResult = await dispatch(
-          deleteProjectThunk(projectId, token)
+    const {
+      _id,
+      likes_id,
+      slider_likes_id,
+      content_likes_id,
+      sliders = [],
+      details = [],
+    } = project;
+
+    try {
+      // 1. Récupère tous les picture_id MongoDB valides (sliders + details, sans doublon)
+      const pictureIds = [
+        ...new Set(
+          [...sliders, ...details]
+            .map((item) => item?.picture_id)
+            .filter((picId) => picId && OBJECT_ID_REGEX.test(picId)),
+        ),
+      ];
+
+      if (pictureIds.length > 0) {
+        await Promise.all(
+          pictureIds.map((picId) => dispatch(deletePictureThunk(picId, token))),
         );
-      };
-      deleteProject();
+      }
+
+      // 2. Supprime les 3 compteurs de likes associés en parallèle
+      const likeIds = [likes_id, slider_likes_id, content_likes_id].filter(
+        Boolean,
+      );
+
+      if (likeIds.length > 0) {
+        await Promise.all(
+          likeIds.map((likeId) => dispatch(deleteLikesThunk(likeId, token))),
+        );
+      }
+
+      // 3. Supprime le projet (et le retire immédiatement du store via removeProject)
+      const deleteProjectResult = await dispatch(
+        deleteProjectThunk(_id, token),
+      );
+      if (!deleteProjectResult) {
+        throw new Error("Erreur lors de la suppression du projet");
+      }
+
       navigate("/User");
-    }, 1000);
+    } catch (error) {
+      console.error("Erreur lors de la suppression :", error);
+      alert("Une erreur est survenue lors de la suppression.");
+      setIsDeleting(false);
+    }
   }
+
   return (
-    <div>
+    <div style={{ marginTop: "20dvh", textAlign: "center" }}>
       <h1>Oh non !!!!!!</h1>
-      <p>Confirmez vous la suppression de ce projet : {project.title} ?</p>
-      <button onClick={deleteProject}>OUI</button>
-      <button onClick={goBack}>NON</button>
-      {picsToDellette.map((pic) =>
-        close === true ? (
-          <iframe
-            style={{ display: "none" }}
-            width={0}
-            height={0}
-            frameBorder="0"
-            src={
-              "https://pierre-le-developpeur.com/justdelete.php?type=image/png&title=" +
-              pic.picture.substring(48) +
-              "&password=" +
-              password
-            }
-            title="delete picture"
-          ></iframe>
-        ) : (
-          ""
-        )
-      )}
+      <p>
+        Confirmez-vous la suppression de ce projet :{" "}
+        {project.french_title || project.title} ?
+      </p>
+      <button onClick={deleteProject} disabled={isDeleting}>
+        {isDeleting ? "Suppression..." : "OUI"}
+      </button>
+      <button onClick={goBack} disabled={isDeleting}>
+        NON
+      </button>
     </div>
   );
 }

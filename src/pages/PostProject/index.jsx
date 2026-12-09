@@ -1,166 +1,456 @@
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
+  deletePictureThunk,
   putProjectThunk,
   setLikeThunk,
   setProjectThunk,
 } from "../../thunkActionsCreator";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import "./postProject.css";
-import PicsUpload from "../../components/PicsUpload";
+
+const CATEGORIES = ["Front-end", "Design", "Full stack", "C.M.S"];
+const OBJECT_ID_REGEX = /^[0-9a-fA-F]{24}$/;
+
+function formatYoutubeEmbed(rawUrl, isPlaylistAllowed = false) {
+  const url = rawUrl.trim();
+  if (!url) return "";
+  if (url.includes("/embed/")) return url;
+
+  if (isPlaylistAllowed && url.includes("list=")) {
+    const listId = new URLSearchParams(url.split("?")[1] || "").get("list");
+    if (listId) {
+      return `https://www.youtube.com/embed/videoseries?wmode=transparent&rel=0&list=${listId}`;
+    }
+  }
+
+  const videoMatch = url.match(/(?:v=|youtu\.be\/)([^&?/]+)/);
+  if (videoMatch?.[1]) {
+    return `https://www.youtube.com/embed/${videoMatch[1]}`;
+  }
+
+  return url;
+}
+
+function SlideItemCard({
+  item,
+  index,
+  total,
+  onMoveLeft,
+  onMoveRight,
+  onUpdateField,
+  onRemove,
+  disabled,
+}) {
+  return (
+    <fieldset className="sliderContainer">
+      {item.alt === "Video" ? (
+        <div>
+          <iframe
+            className="video"
+            width="560"
+            height="315"
+            src={item.picture}
+            title="YouTube video player"
+            frameBorder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+          />
+          <h3>{item.alt}</h3>
+        </div>
+      ) : (
+        <div>
+          <img
+            src={item.picture}
+            alt={item.alt}
+            className="sliderPictureShow"
+          />
+          <br />
+          <textarea
+            value={item.alt || ""}
+            onChange={(e) => onUpdateField(index, "alt", e.target.value)}
+            disabled={disabled}
+          />
+        </div>
+      )}
+
+      <textarea
+        value={item.french_content || ""}
+        onChange={(e) => onUpdateField(index, "french_content", e.target.value)}
+        disabled={disabled}
+      />
+      <textarea
+        value={item.english_content || ""}
+        onChange={(e) =>
+          onUpdateField(index, "english_content", e.target.value)
+        }
+        disabled={disabled}
+      />
+
+      {index > 0 && (
+        <button
+          type="button"
+          onClick={() => onMoveLeft(index)}
+          disabled={disabled}
+        >
+          move left
+        </button>
+      )}
+      {index < total - 1 && (
+        <button
+          type="button"
+          onClick={() => onMoveRight(index)}
+          disabled={disabled}
+        >
+          move right
+        </button>
+      )}
+      <button type="button" onClick={() => onRemove(index)} disabled={disabled}>
+        remove this slide
+      </button>
+    </fieldset>
+  );
+}
 
 function PostProject() {
-  const [close, setClose] = useState(false);
-  const [picToDelete, setPicToDelete] = useState([]);
-  let picsToDelete = [];
-  let project = "newOne";
-  let { projectId } = useParams();
-  //console.log(projectId);
+  const { projectId } = useParams();
+  const isNew = projectId === "newOne";
+
   const projects = useSelector((state) => state.data.projects);
-  const [now, setNow] = useState(new Date());
-  const titl = now + "";
-  const title = titl
-    .split(" ")
-    .join("")
-    .substring(0, 20)
-    .split(":")
-    .join("")
-    .toLowerCase();
+  const skillsList = useSelector((state) => state.data.skills);
+  const toolsList = useSelector((state) => state.data.tools);
+  const token = useSelector((state) => state.data.token);
 
-  let password = localStorage.getItem("password");
+  const currentProject = isNew
+    ? null
+    : projects.find((proj) => proj._id === projectId);
 
-  if (projectId !== "newOne") {
-    project = projects.find((projects) => projects._id === projectId);
-  }
-  const previousLikes = useSelector((state) => state.data.likes);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
-  const [sliders, setSliders] = useState([]);
-  const [details, setDetails] = useState([]);
-  const [truc, setTruc] = useState(0);
-  const [video, setVideo] = useState(false);
-  const [videoDetails, setVideoDetails] = useState(false);
-  const [slideToDellette, setSlideToDellette] = useState([]);
-
-  useEffect(() => {
-    if (projectId !== "newOne") {
-      setSliders(sliders.concat(project.sliders));
-      setDetails(details.concat(project.details));
-    }
-  }, []);
-
-  const Category = [
-    { id: 1, name: "Front-end" },
-    { id: 2, name: "Design" },
-    { id: 3, name: "Full stack" },
-    { id: 4, name: "C.M.S" },
-  ];
-  const Skills = useSelector((state) => state.data.skills);
-  const Tools = useSelector((state) => state.data.tools);
-  let designTools = [];
-  let frontTools = [];
-  let backTools = [];
-  for (let tool of Tools) {
-    if (tool.categorie === "Design") {
-      designTools.push({ title: tool.title, id: tool._id });
-    }
-  }
-  for (let tool of Tools) {
-    if (tool.categorie === "Front-end") {
-      frontTools.push({ title: tool.title, id: tool._id });
-    }
-  }
-  for (let tool of Tools) {
-    if (tool.categorie === "Back-end") {
-      backTools.push({ title: tool.title, id: tool._id });
-    }
-  }
-
+  // Champs principaux (refs pour les textes longs)
   const frenchProjectTitle = useRef();
   const englishProjectTitle = useRef();
-  const date = useRef();
+  const dateRef = useRef();
   const frenchDescription = useRef();
   const englishDescription = useRef();
+  const frenchResum = useRef();
+  const englishResum = useRef();
   const linkUrl0 = useRef();
   const linkUrl1 = useRef();
   const linkUrl2 = useRef();
   const linkUrl3 = useRef();
-  const frenchSliderContent = useRef();
-  const englishSliderContent = useRef();
-  const frenchDetailsContent = useRef();
-  const englishDetailsContent = useRef();
-  const frenchResum = useRef();
-  const englishResum = useRef();
-  const sliderVideo = useRef();
-  const detailsVideo = useRef();
-  const sliderAlt = useRef();
-  const detailsAlt = useRef();
 
-  const dispatch = useDispatch();
+  // États contrôlés pour les sélections et listes
+  const [best, setBest] = useState(Boolean(currentProject?.best));
+  const [studie, setStudie] = useState(Boolean(currentProject?.studie));
+  const [category, setCategory] = useState(currentProject?.category || "");
+  const [selectedSkills, setSelectedSkills] = useState(
+    currentProject?.skills || [],
+  );
+  const [selectedTools, setSelectedTools] = useState(
+    currentProject?.tools || [],
+  );
 
-  const navigate = useNavigate();
-  const token = useSelector((state) => state.data.token);
+  const [sliders, setSliders] = useState(currentProject?.sliders || []);
+  const [details, setDetails] = useState(currentProject?.details || []);
+
+  // Files d'attente des images à supprimer côté API
+  const [uploadedSessionPicIds, setUploadedSessionPicIds] = useState([]);
+  const [removedSavedPicIds, setRemovedSavedPicIds] = useState([]);
+
+  // Formulaire d'ajout d'une slide (Slider)
+  const [sliderType, setSliderType] = useState("Slider");
+  const [sliderFile, setSliderFile] = useState(null);
+  const [sliderPreview, setSliderPreview] = useState(null);
+  const sliderVideoRef = useRef();
+  const sliderAltRef = useRef();
+  const frenchSliderContentRef = useRef();
+  const englishSliderContentRef = useRef();
+
+  // Formulaire d'ajout d'un détail (Details)
+  const [detailsType, setDetailsType] = useState("TextPicture");
+  const [detailsFile, setDetailsFile] = useState(null);
+  const [detailsPreview, setDetailsPreview] = useState(null);
+  const detailsVideoRef = useRef();
+  const detailsAltRef = useRef();
+  const frenchDetailsContentRef = useRef();
+  const englishDetailsContentRef = useRef();
+
+  const [isUploadingMedia, setIsUploadingMedia] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Synchronise les états si le store Redux charge après le montage
+  useEffect(() => {
+    if (currentProject) {
+      setBest(Boolean(currentProject.best));
+      setStudie(Boolean(currentProject.studie));
+      setCategory(currentProject.category || "");
+      setSelectedSkills(currentProject.skills || []);
+      setSelectedTools(currentProject.tools || []);
+      setSliders(currentProject.sliders || []);
+      setDetails(currentProject.details || []);
+    }
+  }, [currentProject]);
+
+  // Aperçus locaux des images en cours de sélection
+  useEffect(() => {
+    if (!sliderFile) {
+      setSliderPreview(null);
+      return;
+    }
+    const url = URL.createObjectURL(sliderFile);
+    setSliderPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [sliderFile]);
+
+  useEffect(() => {
+    if (!detailsFile) {
+      setDetailsPreview(null);
+      return;
+    }
+    const url = URL.createObjectURL(detailsFile);
+    setDetailsPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [detailsFile]);
+
   if (token === null) {
     return <Navigate to="../404/" replace={true} />;
   }
 
-  function saveProject(evt) {
-    //ajouter validation de tout les champs!!!!
-    evt.preventDefault();
-    const projectCategories = document.querySelectorAll(".Categories");
-    let category = "";
-    for (let projectCategory of projectCategories) {
-      if (projectCategory.checked === true) {
-        category = projectCategory.value;
-      }
+  async function uploadPicture(file) {
+    const formData = new FormData();
+    formData.append("image", file);
+
+    const response = await fetch(
+      "https://api.pierre-le-developpeur.com/api/pictures",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error(`Erreur upload image : ${response.status}`);
     }
+
+    const data = await response.json();
+    setUploadedSessionPicIds((prev) => [...prev, data._id]);
+    return data;
+  }
+
+  // --- Gestion des listes Sliders & Details ---
+  function moveItem(list, setList, fromIndex, toIndex) {
+    if (toIndex < 0 || toIndex >= list.length) return;
+    const copy = [...list];
+    const [moved] = copy.splice(fromIndex, 1);
+    copy.splice(toIndex, 0, moved);
+    setList(copy);
+  }
+
+  function updateItemField(list, setList, index, field, value) {
+    setList(
+      list.map((item, i) => (i === index ? { ...item, [field]: value } : item)),
+    );
+  }
+
+  async function removeItem(list, setList, index) {
+    const target = list[index];
+    setList(list.filter((_, i) => i !== index));
+
+    if (!target?.picture_id || !OBJECT_ID_REGEX.test(target.picture_id)) {
+      return;
+    }
+
+    if (target.newPicture) {
+      // Image uploadée pendant cette session : on la supprime tout de suite
+      await dispatch(deletePictureThunk(target.picture_id, token));
+      setUploadedSessionPicIds((prev) =>
+        prev.filter((id) => id !== target.picture_id),
+      );
+    } else {
+      // Image déjà enregistrée en base : on attend le Save pour la supprimer
+      setRemovedSavedPicIds((prev) => [...prev, target.picture_id]);
+    }
+  }
+
+  async function handleAddSlider(evt) {
+    evt.preventDefault();
+    const frContent = frenchSliderContentRef.current.value.trim() || "nothing";
+    const enContent = englishSliderContentRef.current.value.trim() || "nothing";
+
+    if (sliderType === "Video") {
+      const rawVideo = sliderVideoRef.current.value.trim();
+      if (!rawVideo) {
+        alert("Champs incomplets (URL vidéo requise).");
+        return;
+      }
+      const videoUrl = formatYoutubeEmbed(rawVideo, false);
+      setSliders((prev) => [
+        ...prev,
+        {
+          picture: videoUrl,
+          picture_id: videoUrl,
+          temporaryUrl: videoUrl,
+          newPicture: false,
+          alt: "Video",
+          french_content: frContent,
+          english_content: enContent,
+        },
+      ]);
+      sliderVideoRef.current.value = "";
+      frenchSliderContentRef.current.value = "";
+      englishSliderContentRef.current.value = "";
+      return;
+    }
+
+    const alt = sliderAltRef.current.value.trim();
+    if (!sliderFile || !alt) {
+      alert("Champs incomplets (image et texte alternatif requis).");
+      return;
+    }
+
+    setIsUploadingMedia(true);
+    try {
+      const uploaded = await uploadPicture(sliderFile);
+      setSliders((prev) => [
+        ...prev,
+        {
+          picture: uploaded.imageUrl,
+          picture_id: uploaded._id,
+          newPicture: true,
+          alt,
+          french_content: frContent,
+          english_content: enContent,
+        },
+      ]);
+      setSliderFile(null);
+      sliderAltRef.current.value = "";
+      frenchSliderContentRef.current.value = "";
+      englishSliderContentRef.current.value = "";
+    } catch (error) {
+      console.error(error);
+      alert("Erreur lors de l'envoi de l'image du slider.");
+    } finally {
+      setIsUploadingMedia(false);
+    }
+  }
+
+  async function handleAddDetail(evt) {
+    evt.preventDefault();
+    const frContent = frenchDetailsContentRef.current.value.trim() || "nothing";
+    const enContent =
+      englishDetailsContentRef.current.value.trim() || "nothing";
+
+    if (detailsType === "Video") {
+      const rawVideo = detailsVideoRef.current.value.trim();
+      if (!rawVideo) {
+        alert("Champs incomplets (URL vidéo requise).");
+        return;
+      }
+      const videoUrl = formatYoutubeEmbed(rawVideo, true);
+      setDetails((prev) => [
+        ...prev,
+        {
+          picture: videoUrl,
+          picture_id: videoUrl,
+          temporaryUrl: videoUrl,
+          newPicture: false,
+          alt: "Video",
+          french_content: frContent,
+          english_content: enContent,
+        },
+      ]);
+      detailsVideoRef.current.value = "";
+      frenchDetailsContentRef.current.value = "";
+      englishDetailsContentRef.current.value = "";
+      return;
+    }
+
+    const alt = detailsAltRef.current.value.trim();
+    if (!detailsFile || !alt) {
+      alert("Champs incomplets (image et texte alternatif requis).");
+      return;
+    }
+
+    setIsUploadingMedia(true);
+    try {
+      const uploaded = await uploadPicture(detailsFile);
+      setDetails((prev) => [
+        ...prev,
+        {
+          picture: uploaded.imageUrl,
+          picture_id: uploaded._id,
+          newPicture: true,
+          alt,
+          french_content: frContent,
+          english_content: enContent,
+        },
+      ]);
+      setDetailsFile(null);
+      detailsAltRef.current.value = "";
+      frenchDetailsContentRef.current.value = "";
+      englishDetailsContentRef.current.value = "";
+    } catch (error) {
+      console.error(error);
+      alert("Erreur lors de l'envoi de l'image de détail.");
+    } finally {
+      setIsUploadingMedia(false);
+    }
+  }
+
+  // --- Gestion des checkboxes Skills & Tools ---
+  function toggleSelection(list, setList, item) {
+    const exists = list.some(
+      (entry) => entry.id === item.id || entry.name === item.name,
+    );
+    if (exists) {
+      setList(
+        list.filter(
+          (entry) => entry.id !== item.id && entry.name !== item.name,
+        ),
+      );
+    } else {
+      setList([...list, item]);
+    }
+  }
+
+  // --- Sauvegarde et annulation ---
+  async function saveProject(evt) {
+    evt.preventDefault();
+
     if (
-      frenchProjectTitle.current.value &&
-      englishProjectTitle.current.value &&
-      category &&
-      date.current.value &&
-      englishDescription.current.value &&
-      frenchDescription.current.value &&
-      frenchResum.current.value &&
-      englishResum.current.value !== ""
+      !frenchProjectTitle.current.value.trim() ||
+      !englishProjectTitle.current.value.trim() ||
+      !category ||
+      !dateRef.current.value ||
+      !englishDescription.current.value.trim() ||
+      !frenchDescription.current.value.trim() ||
+      !frenchResum.current.value.trim() ||
+      !englishResum.current.value.trim()
     ) {
-      const projectTool = document.querySelectorAll(".Tools");
-      const projectTools = [];
-      for (let tool of projectTool) {
-        if (tool.checked === true) {
-          projectTools.push({ id: tool.value, name: tool.name });
-        }
-      }
-      const projectSkill = document.querySelectorAll(".Skills");
-      const projectSkills = [];
-      for (let skill of projectSkill) {
-        if (skill.checked === true) {
-          projectSkills.push({ id: skill.value, name: skill.name });
-        }
-      }
+      alert("Champs incomplets.");
+      return;
+    }
 
-      setPicToDelete(slideToDellette);
-      if (picToDelete !== null) {
-        setClose(true);
-      }
-      for (let slid of sliders) {
-        if (slid.newPicture === true) {
-          delete slid._id;
-        }
-      }
-      for (let slid of details) {
-        if (slid.newPicture === true) {
-          delete slid._id;
-        }
-      }
+    setIsSubmitting(true);
 
-      const newProject = {
-        best: document.querySelector(".topProject").checked,
-        studie: document.querySelector(".studie").checked,
+    try {
+      const cleanSlides = (items) =>
+        items.map(({ newPicture, ...rest }) => rest);
+
+      const projectPayload = {
+        best,
+        studie,
         french_title: frenchProjectTitle.current.value,
         english_title: englishProjectTitle.current.value,
-        category: category,
-        date: date.current.value,
-        tools: projectTools,
+        category,
+        date: dateRef.current.value,
+        tools: selectedTools,
+        skills: selectedSkills,
         english_description: englishDescription.current.value,
         french_description: frenchDescription.current.value,
         french_resum: frenchResum.current.value,
@@ -171,472 +461,139 @@ function PostProject() {
           { url: linkUrl2.current.value, category: "web" },
           { url: linkUrl3.current.value, category: "web" },
         ],
-        sliders: sliders,
-        details: details,
-        skills: projectSkills,
+        sliders: cleanSlides(sliders),
+        details: cleanSlides(details),
       };
 
-      const likeSubmit = async () => {
-        let likes = {
-          title: newProject.french_title,
-          likes: 0,
-        };
-        const setLikesResult = await dispatch(setLikeThunk(likes, token));
-        newProject.likes_id = setLikesResult._id;
-      };
-      if (projectId !== "newOne") {
-        newProject.likes_id = project.likes_id;
-      } else {
-        likeSubmit();
-      }
+      if (isNew) {
+        const [mainLike, sliderLike, contentLike] = await Promise.all([
+          dispatch(
+            setLikeThunk(
+              { title: projectPayload.french_title, likes: 0 },
+              token,
+            ),
+          ),
+          dispatch(
+            setLikeThunk(
+              { title: "slider" + projectPayload.french_title, likes: 0 },
+              token,
+            ),
+          ),
+          dispatch(
+            setLikeThunk(
+              { title: "content" + projectPayload.french_title, likes: 0 },
+              token,
+            ),
+          ),
+        ]);
 
-      const likeSliderSubmit = async () => {
-        let likes = {
-          title: "slider" + newProject.french_title,
-          likes: 0,
-        };
-        const setLikesResult = await dispatch(setLikeThunk(likes, token));
-        newProject.slider_likes_id = setLikesResult._id;
-      };
-      if (projectId !== "newOne") {
-        newProject.slider_likes_id = project.slider_likes_id;
-      } else {
-        likeSliderSubmit();
-      }
-
-      const likeContentSubmit = async () => {
-        const likes = {
-          title: "content" + newProject.french_title,
-          likes: 0,
-        };
-        const setLikesResult = await dispatch(setLikeThunk(likes, token));
-        newProject.content_likes_id = setLikesResult._id;
-      };
-      if (projectId !== "newOne") {
-        newProject.content_likes_id = project.content_likes_id;
-      } else {
-        likeContentSubmit();
-      }
-
-      const finalSubmit = async () => {
-        setTimeout(() => {
-          if (project === "newOne") {
-            const setProjectResult = dispatch(
-              setProjectThunk(newProject, token)
-            );
-          } else {
-            const id = projectId;
-            const putProjectResult = dispatch(
-              putProjectThunk(newProject, token, id)
-            );
-          }
-        }, 1000);
-      };
-
-      finalSubmit();
-      setTimeout(() => {
-        navigate("/User");
-      }, 1000);
-    } else {
-      alert("champs incomplets");
-    }
-  }
-  function RemoveSlide(evt, projectSlide) {
-    evt.preventDefault();
-    let tempObj = { name: projectSlide.picture.substring(48) };
-    slideToDellette.push(tempObj);
-    setSlideToDellette(slideToDellette);
-    if (projectSlide.newPicture === true) {
-      picsToDelete.push(tempObj);
-      setPicToDelete(picsToDelete);
-    } else {
-    }
-    const found = sliders.find((sli) => sli === projectSlide);
-    const index = sliders.findIndex((slideIndex) => slideIndex === found);
-    sliders.splice(index, 1);
-    setSliders(sliders);
-    set(evt);
-  }
-
-  function RemoveDetails(evt, projectSlide) {
-    evt.preventDefault();
-    let tempObj = { name: projectSlide.picture.substring(48) };
-    slideToDellette.push(tempObj);
-    setSlideToDellette(slideToDellette);
-    if (projectSlide.newPicture === true) {
-      picsToDelete.push(tempObj);
-      setPicToDelete(picsToDelete);
-    } else {
-    }
-    const found = details.find((sli) => sli === projectSlide);
-    const index = details.findIndex((slideIndex) => slideIndex === found);
-    details.splice(index, 1);
-    setDetails(details);
-    set(evt);
-  }
-
-  function ProjectSliderUpdate(evt) {
-    evt.preventDefault();
-    if (frenchSliderContent.current.value === "") {
-      frenchSliderContent.current.value = "nothing";
-    }
-    if (englishSliderContent.current.value === "") {
-      englishSliderContent.current.value = "nothing";
-    }
-    let Slider = document.querySelector(".Slider");
-    let Video = document.querySelector(".Video");
-    let SliderType = null;
-    if (Slider.checked === true) {
-      SliderType = "Slider";
-    }
-    if (Video.checked === true) {
-      SliderType = "Video";
-      if (sliderVideo.current.value && SliderType !== null) {
-        const videoUrl = "https://www.youtube.com/embed/".concat(
-          sliderVideo.current.value.substring(32)
-        );
-        let slider = {
-          picture: videoUrl,
-          picture_id: videoUrl,
-          temporaryUrl: videoUrl,
-          newPicture: false,
-          //alt: "video",
-          //alt: sliderAlt.current.value,
-          alt: SliderType,
-          french_content: frenchSliderContent.current.value,
-          english_content: englishSliderContent.current.value,
-        };
-        sliders.push(slider);
-        setSliders(sliders);
-        alert("video ajouté");
-        set(evt);
-        SliderType = null;
-        frenchSliderContent.current.value = "";
-        englishSliderContent.current.value = "";
-        sliderVideo.current.value = "";
-        //sliderAlt.current.value = ";";
-      } else {
-        alert("champs incomplets");
-      }
-    } else {
-      if (SliderType !== null && sliderAlt.current.value !== "") {
-        let slider = {
-          picture:
-            "https://pierre-le-developpeur.com/assets/images/slide" +
-            title +
-            ".webp",
-          picture_id: title,
-          newPicture: true,
-          name: "slide" + title + ".webp",
-          alt: sliderAlt.current.value,
-          //alt: SliderType,
-          french_content: frenchSliderContent.current.value,
-          _id: title,
-          english_content: englishSliderContent.current.value,
-        };
-        sliders.push(slider);
-        setSliders(sliders);
-        alert("slide ajouté : " + title);
-        set(evt);
-        SliderType = null;
-        frenchSliderContent.current.value = "";
-        englishSliderContent.current.value = "";
-        sliderAlt.current.value = "";
-      } else {
-        alert("champs incomplets");
-      }
-    }
-    setNow(new Date());
-  }
-
-  function ProjectDetailsUpdate(evt) {
-    evt.preventDefault();
-    if (frenchDetailsContent.current.value === "") {
-      frenchDetailsContent.current.value = "nothing";
-    }
-    if (englishDetailsContent.current.value === "") {
-      englishDetailsContent.current.value = "nothing";
-    }
-    let TextPicture = document.querySelector(".detailsPicture");
-    let Video = document.querySelector(".detailsVideo");
-    let SliderType = null;
-
-    if (TextPicture.checked === true) {
-      SliderType = "detailsPicture";
-    }
-    if (Video.checked === true) {
-      SliderType = "Video";
-
-      if (
-        detailsVideo.current.value &&
-        SliderType !== null &&
-        detailsAlt !== ""
-      ) {
-        let videoUrl;
-        if (
-          detailsVideo.current.value.includes(
-            "https://youtube.com/playlist?list="
-          )
-        ) {
-          videoUrl =
-            "https://www.youtube.com/embed/videoseries?wmode=transparent&rel=0&list=".concat(
-              detailsVideo.current.value.substring(34)
-            );
-        } else {
-          videoUrl = "https://www.youtube.com/embed/".concat(
-            detailsVideo.current.value.substring(32)
-          );
+        if (!mainLike || !sliderLike || !contentLike) {
+          throw new Error("Erreur lors de la création des compteurs de likes.");
         }
-        let slider = {
-          picture: videoUrl,
-          picture_id: videoUrl,
-          temporaryUrl: videoUrl,
-          newPicture: false,
-          alt: SliderType,
-          french_content: frenchDetailsContent.current.value,
-          english_content: englishDetailsContent.current.value,
-        };
-        details.push(slider);
-        setDetails(details);
-        alert("video ajouté ");
-        set(evt);
-        SliderType = null;
-        frenchDetailsContent.current.value = "";
-        englishDetailsContent.current.value = "";
-        detailsVideo.current.value = "";
+
+        projectPayload.likes_id = mainLike._id;
+        projectPayload.slider_likes_id = sliderLike._id;
+        projectPayload.content_likes_id = contentLike._id;
+
+        const created = await dispatch(setProjectThunk(projectPayload, token));
+        if (!created) throw new Error("Erreur lors de la création du projet.");
       } else {
-        alert("champs incomplets");
-      }
-    } else {
-      if (SliderType !== null && detailsAlt.current.value !== "") {
-        let slider = {
-          picture:
-            "https://pierre-le-developpeur.com/assets/images/details" +
-            title +
-            ".png",
-          picture_id: title,
-          newPicture: true,
-          name: "details" + title + ".png",
-          //alt: SliderType,
-          alt: detailsAlt.current.value,
-          french_content: frenchDetailsContent.current.value,
-          _id: title,
-          english_content: englishDetailsContent.current.value,
-        };
-        details.push(slider);
-        setDetails(details);
-        alert("slide ajouté : " + title);
-        set(evt);
-        SliderType = null;
-        frenchDetailsContent.current.value = "";
-        englishDetailsContent.current.value = "";
-        detailsAlt.current.value = "";
-      } else {
-        alert("champs incomplets");
-      }
-    }
-    setNow(new Date());
-  }
+        projectPayload.likes_id = currentProject?.likes_id;
+        projectPayload.slider_likes_id = currentProject?.slider_likes_id;
+        projectPayload.content_likes_id = currentProject?.content_likes_id;
 
-  function set(evt) {
-    evt.preventDefault();
-    setTruc(truc + 1);
-  }
-
-  function cancelProject(evt) {
-    evt.preventDefault();
-    //picsToDelete = picToDelete;
-    for (let slide of sliders) {
-      if (slide.newPicture === true) {
-        picsToDelete.push(slide);
+        const updated = await dispatch(
+          putProjectThunk(projectPayload, token, projectId),
+        );
+        if (!updated) {
+          throw new Error("Erreur lors de la modification du projet.");
+        }
       }
-    }
-    for (let slide of details) {
-      console.log(slide);
-      if (slide.newPicture === true) {
-        picsToDelete.push(slide);
-      }
-    }
 
-    setPicToDelete(picsToDelete);
-    if (picsToDelete !== null) {
-      setClose(true);
-    }
-    setTimeout(() => {
+      // Supprime définitivement les anciennes images retirées pendant l'édition
+      if (removedSavedPicIds.length > 0) {
+        await Promise.all(
+          removedSavedPicIds.map((id) =>
+            dispatch(deletePictureThunk(id, token)),
+          ),
+        );
+      }
+
       navigate("/User");
-    }, 1000);
-  }
-
-  if (project === undefined) {
-    project = null;
-  }
-
-  function SliderType(evt) {
-    if (evt.target.value === "Video") {
-      setVideo(true);
-    } else {
-      setVideo(false);
+    } catch (error) {
+      console.error("Erreur lors de l'enregistrement :", error);
+      alert("Une erreur est survenue lors de l'enregistrement.");
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
-  function detailsType(evt) {
-    if (evt.target.value === "Video") {
-      setVideoDetails(true);
-    } else {
-      setVideoDetails(false);
+  async function cancelProject(evt) {
+    evt.preventDefault();
+    setIsSubmitting(true);
+
+    // Nettoie les images uploadées pendant la session si l'utilisateur annule
+    if (uploadedSessionPicIds.length > 0) {
+      await Promise.all(
+        uploadedSessionPicIds.map((id) =>
+          dispatch(deletePictureThunk(id, token)),
+        ),
+      );
     }
+
+    navigate("/User");
   }
 
-  function UpdateSlide(evt, projectSlide) {
-    evt.preventDefault();
-
-    let mySlide = sliders.find((slide) => slide._id === projectSlide._id);
-    let slideCopy = structuredClone(mySlide);
-    slideCopy.french_content = document.querySelector(
-      ".updatefr" + projectSlide._id
-    ).value;
-    slideCopy.english_content = document.querySelector(
-      ".updateeng" + projectSlide._id
-    ).value;
-    slideCopy.alt = document.querySelector(".alt" + projectSlide._id).value;
-    sliders[sliders.indexOf(mySlide)] = slideCopy;
-
-    alert("slide modifié");
-  }
-
-  function UpdateDetails(evt, projectSlide) {
-    evt.preventDefault();
-
-    let mySlide = details.find((slide) => slide._id === projectSlide._id);
-    let slideCopy = structuredClone(mySlide);
-    slideCopy.french_content = document.querySelector(
-      ".updatefr" + projectSlide._id
-    ).value;
-    slideCopy.english_content = document.querySelector(
-      ".updateeng" + projectSlide._id
-    ).value;
-    slideCopy.alt = document.querySelector(".alt" + projectSlide._id).value;
-    details[details.indexOf(mySlide)] = slideCopy;
-    //set(evt);
-
-    alert("slide modifié");
-  }
-
-  function toTheLeftSlide(evt, projectSlide) {
-    evt.preventDefault();
-    let mySliders = structuredClone(sliders);
-    let mySlide = mySliders.find((slide) => slide._id === projectSlide._id);
-    let index = mySliders.indexOf(mySlide);
-    if (mySliders.indexOf(mySlide) > 0) {
-      [mySliders[index - 1], mySliders[index]] = [
-        mySliders[index],
-        mySliders[index - 1],
-      ];
-      setSliders(mySliders);
-    }
-  }
-
-  function toTheRightSlide(evt, projectSlide) {
-    evt.preventDefault();
-    let mySliders = structuredClone(sliders);
-    let mySlide = mySliders.find((slide) => slide._id === projectSlide._id);
-    let index = mySliders.indexOf(mySlide);
-    if (mySliders.indexOf(mySlide) < mySliders.length - 1) {
-      [mySliders[index], mySliders[index + 1]] = [
-        mySliders[index + 1],
-        mySliders[index],
-      ];
-      setSliders(mySliders);
-    }
-  }
-
-  function toTheLeftDetails(evt, projectSlide) {
-    evt.preventDefault();
-    let mySliders = structuredClone(details);
-    let mySlide = mySliders.find((slide) => slide._id === projectSlide._id);
-    let index = mySliders.indexOf(mySlide);
-    if (mySliders.indexOf(mySlide) > 0) {
-      [mySliders[index - 1], mySliders[index]] = [
-        mySliders[index],
-        mySliders[index - 1],
-      ];
-      setDetails(mySliders);
-    }
-  }
-
-  function toTheRightDetails(evt, projectSlide) {
-    evt.preventDefault();
-    let mySliders = structuredClone(details);
-    let mySlide = mySliders.find((slide) => slide._id === projectSlide._id);
-    let index = mySliders.indexOf(mySlide);
-    if (mySliders.indexOf(mySlide) < mySliders.length - 1) {
-      [mySliders[index], mySliders[index + 1]] = [
-        mySliders[index + 1],
-        mySliders[index],
-      ];
-      setSliders(mySliders);
-    }
-  }
+  const designTools = toolsList.filter((t) => t.categorie === "Design");
+  const frontTools = toolsList.filter((t) => t.categorie === "Front-end");
+  const backTools = toolsList.filter((t) => t.categorie === "Back-end");
 
   return (
     <div className="postProject">
       <fieldset>
         <input
+          id="topProject"
           type="checkbox"
-          name="topProject"
           className="topProject"
-          defaultChecked={project.best === true ? true : false}
-        ></input>
-        <label for="topProject">⭐Top project ?</label>
+          checked={best}
+          onChange={(e) => setBest(e.target.checked)}
+        />
+        <label htmlFor="topProject">⭐Top project ?</label>
+
         <input
+          id="studie"
           type="checkbox"
-          name="studie"
           className="studie"
-          defaultChecked={project.studie === true ? true : false}
-        ></input>
-        <label for="topProject">studie project ?</label>
-        <form>
-          <h1>Post new project</h1>
+          checked={studie}
+          onChange={(e) => setStudie(e.target.checked)}
+        />
+        <label htmlFor="studie">studie project ?</label>
+
+        <form onSubmit={saveProject}>
+          <h1>{isNew ? "Post new project" : "Edit project"}</h1>
+
           <div>
             <p>title in french : </p>
             <textarea
               ref={frenchProjectTitle}
-              type="text"
-              defaultValue={
-                project === null ||
-                project === undefined ||
-                project === "newOne"
-                  ? null
-                  : project.french_title
-              }
+              defaultValue={currentProject?.french_title || ""}
             />
           </div>
+
           <div>
             <p>title in english : </p>
             <textarea
               ref={englishProjectTitle}
-              type="text"
-              defaultValue={
-                project === null ||
-                project === undefined ||
-                project === "newOne"
-                  ? null
-                  : project.english_title
-              }
+              defaultValue={currentProject?.english_title || ""}
             />
           </div>
+
           <div>
             <p>date : </p>
             <input
-              ref={date}
+              ref={dateRef}
               type="date"
-              defaultValue={
-                project === null ||
-                project === undefined ||
-                project === "newOne"
-                  ? null
-                  : project.date
-              }
+              defaultValue={currentProject?.date || ""}
             />
           </div>
 
@@ -644,578 +601,344 @@ function PostProject() {
             <p>description in french : </p>
             <textarea
               ref={frenchDescription}
-              type="textarea"
-              defaultValue={
-                project === null ||
-                project === undefined ||
-                project === "newOne"
-                  ? null
-                  : project.french_description
-              }
+              defaultValue={currentProject?.french_description || ""}
             />
           </div>
+
           <div>
             <p>description in english : </p>
             <textarea
               ref={englishDescription}
-              type="textarea"
-              defaultValue={
-                project === null ||
-                project === undefined ||
-                project === "newOne"
-                  ? null
-                  : project.english_description
-              }
+              defaultValue={currentProject?.english_description || ""}
             />
           </div>
+
           <div>
             <p>resum in french : </p>
             <textarea
               ref={frenchResum}
-              type="textarea"
-              defaultValue={
-                project === null ||
-                project === undefined ||
-                project === "newOne"
-                  ? null
-                  : project.french_resum
-              }
+              defaultValue={currentProject?.french_resum || ""}
             />
           </div>
+
           <div>
             <p>resum in english : </p>
             <textarea
               ref={englishResum}
-              type="textarea"
-              defaultValue={
-                project === null ||
-                project === undefined ||
-                project === "newOne"
-                  ? null
-                  : project.english_resum
-              }
+              defaultValue={currentProject?.english_resum || ""}
             />
           </div>
+
           <fieldset>
             <legend>Links :</legend>
-
             <div>
               <p>links url en francais (markdown) : </p>
               <textarea
                 ref={linkUrl0}
-                defaultValue={
-                  project === null ||
-                  project === undefined ||
-                  project === "newOne"
-                    ? null
-                    : project.links[0].url
-                }
+                defaultValue={currentProject?.links?.[0]?.url || ""}
               />
               <p>links url in english (markdown) : </p>
               <textarea
                 ref={linkUrl1}
-                defaultValue={
-                  project === null ||
-                  project === undefined ||
-                  project === "newOne"
-                    ? null
-                    : project.links[1].url
-                }
+                defaultValue={currentProject?.links?.[1]?.url || ""}
               />
               <p>links url interne en francais (markdown) : </p>
               <textarea
                 ref={linkUrl2}
-                defaultValue={
-                  project === null ||
-                  project === undefined ||
-                  project === "newOne"
-                    ? null
-                    : project.links[2].url
-                }
+                defaultValue={currentProject?.links?.[2]?.url || ""}
               />
               <p>links url interne in english (markdown) : </p>
               <textarea
                 ref={linkUrl3}
-                defaultValue={
-                  project === null ||
-                  project === undefined ||
-                  project === "newOne"
-                    ? null
-                    : project.links[3].url
-                }
+                defaultValue={currentProject?.links?.[3]?.url || ""}
               />
             </div>
           </fieldset>
+
+          {/* --- SLIDERS --- */}
           <fieldset className="sliderField">
             <legend>Slider :</legend>
-            {sliders.map((projectSlide) => (
-              <fieldset className="sliderContainer" key={projectSlide._id}>
-                {projectSlide.alt === "Video" ? (
-                  <div>
-                    <iframe
-                      class="video"
-                      width="560"
-                      height="315"
-                      src={projectSlide.picture}
-                      title="YouTube video player"
-                      frameborder="0"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      allowfullscreen
-                    ></iframe>
-                    <h3>{projectSlide.alt} </h3>
-                  </div>
-                ) : (
-                  <div>
-                    <img
-                      src={projectSlide.picture}
-                      alt={projectSlide.alt}
-                      className="sliderPictureShow"
-                    ></img>
-                    <br></br>
-                    <textarea
-                      defaultValue={projectSlide.alt}
-                      className={"alt" + projectSlide._id}
-                    ></textarea>
-                  </div>
-                )}
-
-                <textarea
-                  defaultValue={projectSlide.french_content}
-                  className={"updatefr" + projectSlide._id}
-                ></textarea>
-                <textarea
-                  defaultValue={projectSlide.english_content}
-                  className={"updateeng" + projectSlide._id}
-                ></textarea>
-                {sliders.indexOf(projectSlide) > 0 ? (
-                  <button onClick={(evt) => toTheLeftSlide(evt, projectSlide)}>
-                    move left :
-                  </button>
-                ) : (
-                  ""
-                )}
-                {sliders.indexOf(projectSlide) < sliders.length - 1 ? (
-                  <button onClick={(evt) => toTheRightSlide(evt, projectSlide)}>
-                    move right :
-                  </button>
-                ) : (
-                  ""
-                )}
-                <button onClick={(evt) => UpdateSlide(evt, projectSlide)}>
-                  update this slide :
-                </button>
-                <button onClick={(evt) => RemoveSlide(evt, projectSlide)}>
-                  remove this slide :
-                </button>
-              </fieldset>
+            {sliders.map((projectSlide, index) => (
+              <SlideItemCard
+                key={projectSlide._id || projectSlide.picture_id || index}
+                item={projectSlide}
+                index={index}
+                total={sliders.length}
+                onMoveLeft={(i) => moveItem(sliders, setSliders, i, i - 1)}
+                onMoveRight={(i) => moveItem(sliders, setSliders, i, i + 1)}
+                onUpdateField={(i, field, val) =>
+                  updateItemField(sliders, setSliders, i, field, val)
+                }
+                onRemove={(i) => removeItem(sliders, setSliders, i)}
+                disabled={isSubmitting || isUploadingMedia}
+              />
             ))}
+
             <div className="sliderAdd">
               <div>
                 <p>slider or Content or Video : </p>
-                <form className="sliderType">
+                <div className="sliderType">
                   <input
                     type="radio"
-                    id="Slider"
+                    id="SliderType-Slider"
                     name="SliderType"
                     value="Slider"
-                    className="Slider"
-                    defaultChecked
-                    onChange={(evt) => SliderType(evt)}
-                  ></input>
-                  <label for="Slider">Slider</label>
+                    checked={sliderType === "Slider"}
+                    onChange={(e) => setSliderType(e.target.value)}
+                  />
+                  <label htmlFor="SliderType-Slider">Slider</label>
 
                   <input
                     type="radio"
-                    id="Video"
+                    id="SliderType-Video"
                     name="SliderType"
                     value="Video"
-                    className="Video hidden"
-                    onChange={(evt) => SliderType(evt)}
-                  ></input>
-                  <label for="Video" className="hidden">
+                    className="hidden"
+                    checked={sliderType === "Video"}
+                    onChange={(e) => setSliderType(e.target.value)}
+                  />
+                  <label htmlFor="SliderType-Video" className="hidden">
                     Video
                   </label>
-                </form>
+                </div>
               </div>
 
-              {video === true ? (
+              {sliderType === "Video" ? (
                 <div>
                   <p>Video URL :</p>
-                  <textarea ref={sliderVideo}></textarea>
+                  <textarea ref={sliderVideoRef} />
                 </div>
               ) : (
                 <div>
                   <p>slider picture : </p>
-                  <PicsUpload
-                    props={{
-                      name: "slide" + title + ".webp",
-                      type: "image/webp",
-                    }}
-                  ></PicsUpload>
+                  <input
+                    type="file"
+                    accept="image/png, image/jpeg, image/webp"
+                    onChange={(e) => setSliderFile(e.target.files[0] || null)}
+                    disabled={isUploadingMedia || isSubmitting}
+                  />
+                  {sliderPreview && (
+                    <img
+                      src={sliderPreview}
+                      alt="aperçu slider"
+                      className="sliderPictureShow"
+                    />
+                  )}
                   <div>
                     <p>Alt :</p>
-                    <textarea ref={sliderAlt} type="text"></textarea>
+                    <textarea ref={sliderAltRef} />
                   </div>
                 </div>
               )}
 
               <div>
                 <p>slider content in french : </p>
-                <textarea ref={frenchSliderContent} type="text" />
+                <textarea ref={frenchSliderContentRef} />
               </div>
               <div>
                 <p>slider content in english : </p>
-                <textarea ref={englishSliderContent} type="text" />
+                <textarea ref={englishSliderContentRef} />
               </div>
-              <button onClick={(evt) => ProjectSliderUpdate(evt)}>
-                {" "}
-                add this slide :{" "}
+              <button
+                type="button"
+                onClick={handleAddSlider}
+                disabled={isUploadingMedia || isSubmitting}
+              >
+                {isUploadingMedia ? "Uploading..." : "add this slide"}
               </button>
             </div>
           </fieldset>
 
+          {/* --- DETAILS --- */}
           <fieldset className="sliderField">
             <legend>Details :</legend>
-            {details.map((projectSlide) => (
-              <fieldset className="sliderContainer" key={projectSlide._id}>
-                {projectSlide.alt === "Video" ? (
-                  <div>
-                    <iframe
-                      class="video"
-                      width="560"
-                      height="315"
-                      src={projectSlide.picture}
-                      title="YouTube video player"
-                      frameborder="0"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      allowfullscreen
-                    ></iframe>
-                    <h3>{projectSlide.alt} </h3>
-                  </div>
-                ) : (
-                  <div>
-                    <img
-                      src={projectSlide.picture}
-                      alt={projectSlide.alt}
-                      className="sliderPictureShow"
-                    ></img>
-                    <br></br>
-                    <textarea
-                      defaultValue={projectSlide.alt}
-                      className={"alt" + projectSlide._id}
-                    ></textarea>
-                  </div>
-                )}
-
-                <textarea
-                  defaultValue={projectSlide.french_content}
-                  className={"updatefr" + projectSlide._id}
-                ></textarea>
-                <textarea
-                  defaultValue={projectSlide.english_content}
-                  className={"updateeng" + projectSlide._id}
-                ></textarea>
-                {details.indexOf(projectSlide) > 0 ? (
-                  <button
-                    onClick={(evt) => toTheLeftDetails(evt, projectSlide)}
-                  >
-                    move left :
-                  </button>
-                ) : (
-                  ""
-                )}
-                {details.indexOf(projectSlide) < details.length - 1 ? (
-                  <button
-                    onClick={(evt) => toTheRightDetails(evt, projectSlide)}
-                  >
-                    move right :
-                  </button>
-                ) : (
-                  ""
-                )}
-                <button onClick={(evt) => UpdateDetails(evt, projectSlide)}>
-                  update this slide :
-                </button>
-                <button onClick={(evt) => RemoveDetails(evt, projectSlide)}>
-                  remove this slide :
-                </button>
-              </fieldset>
+            {details.map((projectDetail, index) => (
+              <SlideItemCard
+                key={projectDetail._id || projectDetail.picture_id || index}
+                item={projectDetail}
+                index={index}
+                total={details.length}
+                onMoveLeft={(i) => moveItem(details, setDetails, i, i - 1)}
+                onMoveRight={(i) => moveItem(details, setDetails, i, i + 1)}
+                onUpdateField={(i, field, val) =>
+                  updateItemField(details, setDetails, i, field, val)
+                }
+                onRemove={(i) => removeItem(details, setDetails, i)}
+                disabled={isSubmitting || isUploadingMedia}
+              />
             ))}
+
             <div className="sliderAdd">
               <div>
                 <p>Content or Video : </p>
-                <form className="sliderType">
+                <div className="sliderType">
                   <input
                     type="radio"
-                    id="TextPicture"
-                    name="SliderType"
+                    id="DetailsType-TextPicture"
+                    name="DetailsType"
                     value="TextPicture"
-                    defaultChecked
-                    className="detailsPicture"
-                    onChange={(evt) => detailsType(evt)}
-                  ></input>
-                  <label for="TextPicture">Text&picture</label>
+                    checked={detailsType === "TextPicture"}
+                    onChange={(e) => setDetailsType(e.target.value)}
+                  />
+                  <label htmlFor="DetailsType-TextPicture">Text&picture</label>
 
                   <input
                     type="radio"
-                    id="Video"
-                    name="SliderType"
+                    id="DetailsType-Video"
+                    name="DetailsType"
                     value="Video"
-                    className="detailsVideo"
-                    onChange={(evt) => detailsType(evt)}
-                  ></input>
-                  <label for="Video">Video</label>
-                </form>
+                    checked={detailsType === "Video"}
+                    onChange={(e) => setDetailsType(e.target.value)}
+                  />
+                  <label htmlFor="DetailsType-Video">Video</label>
+                </div>
               </div>
-              {videoDetails === true ? (
+
+              {detailsType === "Video" ? (
                 <div>
                   <p>Video URL :</p>
-                  <textarea ref={detailsVideo}></textarea>
+                  <textarea ref={detailsVideoRef} />
                 </div>
               ) : (
                 <div>
-                  <p>slider picture : </p>
-                  <PicsUpload
-                    props={{
-                      name: "details" + title + ".png",
-                      type: "image/png",
-                    }}
-                  ></PicsUpload>
+                  <p>details picture : </p>
+                  <input
+                    type="file"
+                    accept="image/png, image/jpeg, image/webp"
+                    onChange={(e) => setDetailsFile(e.target.files[0] || null)}
+                    disabled={isUploadingMedia || isSubmitting}
+                  />
+                  {detailsPreview && (
+                    <img
+                      src={detailsPreview}
+                      alt="aperçu detail"
+                      className="sliderPictureShow"
+                    />
+                  )}
                   <div>
                     <p>Alt :</p>
-                    <textarea ref={detailsAlt} type="text"></textarea>
+                    <textarea ref={detailsAltRef} />
                   </div>
                 </div>
               )}
 
               <div>
                 <p>content in french : </p>
-                <textarea ref={frenchDetailsContent} type="text" />
+                <textarea ref={frenchDetailsContentRef} />
               </div>
               <div>
                 <p>content in english : </p>
-                <textarea ref={englishDetailsContent} type="text" />
+                <textarea ref={englishDetailsContentRef} />
               </div>
-              <button onClick={(evt) => ProjectDetailsUpdate(evt)}>
-                {" "}
-                add this slide :{" "}
+              <button
+                type="button"
+                onClick={handleAddDetail}
+                disabled={isUploadingMedia || isSubmitting}
+              >
+                {isUploadingMedia ? "Uploading..." : "add this slide"}
               </button>
             </div>
           </fieldset>
 
+          {/* --- CATEGORY --- */}
           <div>
             <fieldset>
               <legend>category :</legend>
-              {Category.map((categorie) => (
-                <div key={categorie.id}>
+              {CATEGORIES.map((cat) => (
+                <div key={cat}>
                   <input
                     className="Categories"
                     type="radio"
                     name="category"
-                    id={categorie.id}
-                    value={categorie.name}
-                    defaultChecked={
-                      project === null ||
-                      project === undefined ||
-                      project === "newOne"
-                        ? null
-                        : categorie.name === project.category
-                        ? "true"
-                        : null
-                    }
+                    id={`category-${cat}`}
+                    value={cat}
+                    checked={category === cat}
+                    onChange={(e) => setCategory(e.target.value)}
                   />
-                  <label htmlFor="category">{categorie.name}</label>
+                  <label htmlFor={`category-${cat}`}>{cat}</label>
                 </div>
               ))}
             </fieldset>
           </div>
 
+          {/* --- SKILLS --- */}
           <div>
             <fieldset>
               <legend>skills :</legend>
-              {Skills.map((skill) => (
-                <div key={skill._id}>
-                  {project === null ||
-                  project.skills === null ||
-                  project === undefined ||
-                  project === "newOne" ? (
+              {skillsList.map((skill) => {
+                const isChecked = selectedSkills.some(
+                  (sk) => sk.id === skill._id || sk.name === skill.french_title,
+                );
+                return (
+                  <div key={skill._id}>
                     <input
                       className="Skills"
                       type="checkbox"
-                      name={skill.french_title}
-                      id={skill._id}
-                      value={skill._id}
+                      id={`skill-${skill._id}`}
+                      checked={isChecked}
+                      onChange={() =>
+                        toggleSelection(selectedSkills, setSelectedSkills, {
+                          id: skill._id,
+                          name: skill.french_title,
+                        })
+                      }
                     />
-                  ) : project.skills.find(
-                      (sk) => sk.name === skill.french_title
-                    ) !== undefined ? (
-                    <input
-                      className="Skills"
-                      type="checkbox"
-                      name={skill.french_title}
-                      id={skill._id}
-                      value={skill._id}
-                      defaultChecked
-                    />
-                  ) : (
-                    <input
-                      className="Skills"
-                      type="checkbox"
-                      name={skill.french_title}
-                      id={skill._id}
-                      value={skill._id}
-                    />
-                  )}
-
-                  <label htmlFor={skill.french_title}>
-                    {skill.french_title}
-                  </label>
-                </div>
-              ))}
+                    <label htmlFor={`skill-${skill._id}`}>
+                      {skill.french_title}
+                    </label>
+                  </div>
+                );
+              })}
             </fieldset>
           </div>
 
+          {/* --- TOOLS --- */}
           <div>
-            <fieldset>
-              <legend>Design tools :</legend>
-              {designTools.map((tool) => (
-                <div key={tool._id}>
-                  {project === null ||
-                  project.tools === null ||
-                  project === undefined ||
-                  project === "newOne" ? (
-                    <input
-                      className="Tools"
-                      type="checkbox"
-                      name={tool.title}
-                      id={tool._id}
-                      value={tool.id}
-                    />
-                  ) : project.tools.find((prt) => prt.name === tool.title) !==
-                    undefined ? (
-                    <input
-                      className="Tools"
-                      type="checkbox"
-                      name={tool.title}
-                      id={tool._id}
-                      value={tool.id}
-                      defaultChecked
-                    />
-                  ) : (
-                    <input
-                      className="Tools"
-                      type="checkbox"
-                      name={tool.title}
-                      id={tool._id}
-                      value={tool.id}
-                    />
-                  )}
-
-                  <label htmlFor={tool.title}>{tool.title}</label>
-                </div>
-              ))}
-            </fieldset>
-            <fieldset>
-              <legend>Front-end tools :</legend>
-              {frontTools.map((tool) => (
-                <div key={tool._id}>
-                  {project === null ||
-                  project.tools === null ||
-                  project === undefined ||
-                  project === "newOne" ? (
-                    <input
-                      className="Tools"
-                      type="checkbox"
-                      name={tool.title}
-                      id={tool._id}
-                      value={tool.id}
-                    />
-                  ) : project.tools.find((prt) => prt.name === tool.title) !==
-                    undefined ? (
-                    <input
-                      className="Tools"
-                      type="checkbox"
-                      name={tool.title}
-                      id={tool._id}
-                      value={tool.id}
-                      defaultChecked
-                    />
-                  ) : (
-                    <input
-                      className="Tools"
-                      type="checkbox"
-                      name={tool.title}
-                      id={tool._id}
-                      value={tool.id}
-                    />
-                  )}
-
-                  <label htmlFor={tool.title}>{tool.title}</label>
-                </div>
-              ))}
-            </fieldset>
-            <fieldset>
-              <legend>Back-end tools :</legend>
-              {backTools.map((tool) => (
-                <div key={tool._id}>
-                  {project === null ||
-                  project.tools === null ||
-                  project === undefined ||
-                  project === "newOne" ? (
-                    <input
-                      className="Tools"
-                      type="checkbox"
-                      name={tool.title}
-                      id={tool._id}
-                      value={tool.id}
-                    />
-                  ) : project.tools.find((prt) => prt.name === tool.title) !==
-                    undefined ? (
-                    <input
-                      className="Tools"
-                      type="checkbox"
-                      name={tool.title}
-                      id={tool._id}
-                      value={tool.id}
-                      defaultChecked
-                    />
-                  ) : (
-                    <input
-                      className="Tools"
-                      type="checkbox"
-                      name={tool.title}
-                      id={tool._id}
-                      value={tool.id}
-                    />
-                  )}
-                  <label htmlFor={tool.title}>{tool.title}</label>
-                </div>
-              ))}
-            </fieldset>
+            {[
+              { legend: "Design tools :", items: designTools },
+              { legend: "Front-end tools :", items: frontTools },
+              { legend: "Back-end tools :", items: backTools },
+            ].map((group) => (
+              <fieldset key={group.legend}>
+                <legend>{group.legend}</legend>
+                {group.items.map((tool) => {
+                  const isChecked = selectedTools.some(
+                    (tl) => tl.id === tool._id || tl.name === tool.title,
+                  );
+                  return (
+                    <div key={tool._id}>
+                      <input
+                        className="Tools"
+                        type="checkbox"
+                        id={`tool-${tool._id}`}
+                        checked={isChecked}
+                        onChange={() =>
+                          toggleSelection(selectedTools, setSelectedTools, {
+                            id: tool._id,
+                            name: tool.title,
+                          })
+                        }
+                      />
+                      <label htmlFor={`tool-${tool._id}`}>{tool.title}</label>
+                    </div>
+                  );
+                })}
+              </fieldset>
+            ))}
           </div>
-          <button onClick={(evt) => saveProject(evt)}>Save</button>
-          <button onClick={(evt) => cancelProject(evt)}>Cancel</button>
+
+          <button type="submit" disabled={isSubmitting || isUploadingMedia}>
+            {isSubmitting ? "Saving..." : "Save"}
+          </button>
+          <button
+            type="button"
+            onClick={cancelProject}
+            disabled={isSubmitting || isUploadingMedia}
+          >
+            Cancel
+          </button>
         </form>
       </fieldset>
-      {picToDelete.map((pic) =>
-        close === true ? (
-          <iframe
-            style={{ display: "none" }}
-            width={0}
-            height={0}
-            frameBorder="0"
-            src={
-              "https://pierre-le-developpeur.com/justdelete.php?type=image/png&title=" +
-              pic.name +
-              "&password=" +
-              password
-            }
-            title="delete picture"
-          ></iframe>
-        ) : (
-          ""
-        )
-      )}
     </div>
   );
 }
