@@ -1,4 +1,4 @@
-import Arrow from "../../assets/Vector.png";
+import Arrow from "./Vector.png";
 import "./index.css";
 import { useState } from "react";
 
