@@ -9,6 +9,11 @@ import { socket } from "../../socket";
 import { userSlice } from "../../Slices/userSlice";
 import { useCanRunSnow } from "../../hooks/useCanRunSnow";
 
+import Door from "./door.png";
+import ClosedDoorFr from "./closed-door-fr.png";
+import ClosedDoorEng from "./closed-door-eng.png";
+import KeyPic from "./logo_key.png";
+
 function SignIn() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -167,7 +172,7 @@ function SignIn() {
               </p>
             ) : (
               <button className="connectMe">
-                <img src="../assets/logo_key.png" alt="logo key"></img>{" "}
+                <img src={KeyPic} alt="logo key"></img>{" "}
               </button>
             )}
           </form>
@@ -175,12 +180,12 @@ function SignIn() {
 
         {sendingError === true ? (
           language === "FR" ? (
-            <img src="../assets/closed-door-fr.png" alt="door"></img>
+            <img src={ClosedDoorFr} alt="door" className="porte"></img>
           ) : (
-            <img src="../assets/closed-door-eng.png" alt="door"></img>
+            <img src={ClosedDoorEng} alt="door" className="porte"></img>
           )
         ) : (
-          <img src="../assets/door.png" alt="door"></img>
+          <img src={Door} alt="door" className="porte"></img>
         )}
       </main>
     );

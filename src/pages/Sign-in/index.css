@@ -32,13 +32,13 @@
     flex-direction: column-reverse;
   }
 }
-.signPage img {
+.signPage .porte {
   width: 30%;
   margin: auto;
   margin-top: 100px;
 }
 @media (max-width: 650px) {
-  .signPage img {
+  .signPage .porte {
     margin-top: 20px;
     width: 60%;
   }
