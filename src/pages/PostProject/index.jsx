@@ -144,6 +144,10 @@ function PostProject() {
   // États contrôlés pour les sélections et listes
   const [best, setBest] = useState(Boolean(currentProject?.best));
   const [studie, setStudie] = useState(Boolean(currentProject?.studie));
+  const [portfolio, setPortfolio] = useState(
+    Boolean(currentProject?.portfolio),
+  );
+  const [agence, setAgence] = useState(Boolean(currentProject?.agence));
   const [category, setCategory] = useState(currentProject?.category || "");
   const [selectedSkills, setSelectedSkills] = useState(
     currentProject?.skills || [],
@@ -185,6 +189,8 @@ function PostProject() {
     if (currentProject) {
       setBest(Boolean(currentProject.best));
       setStudie(Boolean(currentProject.studie));
+      setPortfolio(Boolean(currentProject.portfolio));
+      setAgence(Boolean(currentProject.agence));
       setCategory(currentProject.category || "");
       setSelectedSkills(currentProject.skills || []);
       setSelectedTools(currentProject.tools || []);
@@ -443,6 +449,8 @@ function PostProject() {
         items.map(({ newPicture, ...rest }) => rest);
 
       const projectPayload = {
+        portfolio,
+        agence,
         best,
         studie,
         french_title: frenchProjectTitle.current.value,
@@ -568,6 +576,23 @@ function PostProject() {
           onChange={(e) => setStudie(e.target.checked)}
         />
         <label htmlFor="studie">studie project ?</label>
+        <input
+          id="DisplayPortfolio"
+          type="checkbox"
+          className="DisplayPortflio"
+          checked={portfolio}
+          onChange={(e) => setPortfolio(e.target.checked)}
+        />
+        <label htmlFor="DisplayPortfolio">Diplay portfolio ?</label>
+
+        <input
+          id="displayAgence"
+          type="checkbox"
+          className="displayAgence"
+          checked={agence}
+          onChange={(e) => setAgence(e.target.checked)}
+        />
+        <label htmlFor="displayAgence">Display Agence ?</label>
 
         <form onSubmit={saveProject}>
           <h1>{isNew ? "Post new project" : "Edit project"}</h1>
