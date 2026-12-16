@@ -1,105 +1,109 @@
-.snowFall blockquote {
-  overflow: hidden;
-  background: linear-gradient(rgba(0, 0, 255, 0), rgba(157, 59, 143, 0));
-}
-.snowFall ul,
-.snowFall li,
-.snowFall blockquote,
-.snowFall p {
-  margin: 0;
-  padding: 0;
-  border: none;
-  list-style: none;
-}
 .snowFall {
-  /* Start */
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
 }
-.snowFall .side::before,
-.snowFall .side::after {
-  display: none;
-}
-.snowFall .side .md > blockquote:last-of-type,
-.snowFall .side .md > blockquote:last-of-type p,
-.snowFall .side .md > blockquote:last-of-type [href="#snow"] {
+
+.windFar {
   position: absolute;
   top: 0;
   bottom: 0;
-  background-size: cover;
-  left: 0;
-  right: 0;
-  pointer-events: none;
+  left: -250px;
+  right: -250px;
+  animation: windFar 22s linear infinite;
 }
-.snowFall .side .md > blockquote:last-of-type {
+
+.windNear {
+  position: absolute;
   top: 0;
-  height: 100%;
-  z-index: -1;
+  bottom: 0;
+  left: -500px;
+  right: -500px;
+  animation: windNear 42s linear infinite;
 }
-.snowFall .side .md > blockquote:last-of-type p {
-  overflow: hidden;
-  left: -100px;
-  right: -100px;
-  perspective: 100px;
-  margin: 0;
-}
-.snowFall .side .md > blockquote:last-of-type [href="#snow"] {
-  display: block;
-  height: 200%;
+
+.snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   background-image: url(./snow-sparse.png);
-  opacity: 0.6;
-  animation: s 10s linear infinite;
-  background-size: auto;
+  background-repeat: repeat;
+  scale: 3;
 }
-.snowFall .side .md > blockquote:last-of-type p:nth-of-type(1),
-.snowFall .side .md > blockquote:last-of-type p:nth-of-type(2),
-.snowFall .side .md > blockquote:last-of-type p:nth-of-type(4),
-.snowFall .side .md > blockquote:last-of-type p:nth-of-type(6) {
-  animation: sw 5s cubic-bezier(0.445, 0.05, 0.55, 0.95) infinite alternate;
-  transform: translateX(-50px) translateZ(-200px);
+
+.snowFar {
+  opacity: 1;
+  background-size: 250px 250px;
+  animation: fallFar 7s linear infinite;
 }
-.snowFall .side .md > blockquote:last-of-type p:nth-of-type(1) a,
-.snowFall .side .md > blockquote:last-of-type p:nth-of-type(2) a {
-  animation-duration: 25s;
+
+.snowNear {
+  opacity: 0.7;
+  background-size: 500px 500px;
+  animation: fallNear 4s linear infinite;
 }
-.snowFall .side .md > blockquote:last-of-type p:nth-of-type(1) {
-  animation-duration: 35s;
-}
-.snowFall .side .md > blockquote:last-of-type p:nth-of-type(1) a {
-  transform: translateZ(-100px);
-  animation-name: sF;
-  width: 4000px;
-  top: -500px;
-  left: -2000px;
-}
-.snowFall .side .md > blockquote:last-of-type a:nth-child(2) {
-  animation-duration: 10s;
-  background-size: 250px;
-}
-.snowFall .side .md > blockquote:last-of-type a:nth-child(3) {
-  animation-duration: 20s;
-  background-size: 500px;
-}
-.snowFall .side .md > blockquote:last-of-type p:nth-of-type(6) a {
-  animation-duration: 5s;
-  transform: translateZ(25px);
-  animation-name: sC;
-}
-@keyframes s {
+
+@keyframes fallFar {
   0% {
-    transform: translateY(-1000px);
+    background-position: 0px 0px;
+  }
+  100% {
+    background-position: 0px 250px;
   }
 }
-@keyframes sC {
+@keyframes windFar {
   0% {
-    transform: translateY(-1000px) translateZ(25px);
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(750px, 0, 0);
   }
 }
-@keyframes sF {
+@keyframes windNear {
   0% {
-    transform: translateY(-1000px) translateZ(-100px);
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-1500px, 0, 0);
   }
 }
-@keyframes sw {
-  to {
-    transform: translateX(50px) translateZ(-200px);
+@keyframes fallNear {
+  0% {
+    background-position: 0px 0px;
+  }
+  12.5% {
+    background-position: 8px 62.5px;
+  }
+  25% {
+    background-position: 12px 125px;
+  }
+  37.5% {
+    background-position: 14px 187.5px;
+  }
+  50% {
+    background-position: 12px 250px;
+  }
+  62.5% {
+    background-position: 9px 312.5px;
+  }
+  75% {
+    background-position: 6px 375px;
+  }
+  87.5% {
+    background-position: 3px 437.5px;
+  }
+  100% {
+    background-position: 0px 500px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snowFall {
+    display: none;
+  }
+  .snowFar,
+  .snowNear {
+    animation: none;
   }
 }/*# sourceMappingURL=index.css.map */

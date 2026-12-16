@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 
 function checkHardwareCapabilities() {
+  // const isFirefox = /Firefox\/|FxiOS\//i.test(navigator.userAgent);
+  // const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  // if (isMobile && !isFirefox) {
+  //   return false;
+  // }
+
   // 1. Accessibilité : respecter le choix utilisateur (RGAA / OS)
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     return false;
