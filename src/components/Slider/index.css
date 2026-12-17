@@ -48,7 +48,10 @@
 }
 @media (aspect-ratio > 0.935/1) {
   .sliderContainer .carousel-img {
+    -o-object-fit: contain;
+       object-fit: contain;
     width: 100%;
+    background-color: rgb(0, 0, 0);
   }
 }
 @media (aspect-ratio < 0.935/1) {
